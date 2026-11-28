@@ -21,7 +21,8 @@ what actually ships.
   those questions itself and lists every decision in the PR for you to read.
 - **A review gate enforced by git, not by an LLM's good behavior.** A
   pre-push hook blocks pushing any commit that doesn't match a recorded,
-  passing review — deterministic and outside the model's control. See
+  passing review, and any direct push to the default branch, so it only
+  changes through a PR — deterministic and outside the model's control. See
   *Deterministic Enforcement* in [`docs/AI-workflow.md`](docs/AI-workflow.md).
 
 ## Getting started
