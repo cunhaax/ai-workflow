@@ -272,13 +272,16 @@ your own CI — whatever fits your project) is on you, not this plugin:
   `scripts/check-hook-status.sh` reports the gate isn't actually active —
   not just an unset `core.hooksPath`, but a foreign hook occupying the spot
   too. The same hook also refuses direct pushes to (and deletion of) the
-  remote's default branch, so it changes only through a PR even without
-  server-side branch protection. The branch is read at push time from
-  `refs/remotes/<remote>/HEAD`, falling back to origin's;
-  if neither is set, both `main` and `master` are protected. A human pushes
-  there directly with `ALLOW_DEFAULT_BRANCH_PUSH=1 git push`, which still
-  needs a recorded review; `--no-verify` and `SKIP_REVIEW_GATE=1` skip both
-  checks. (CI, if your project runs it, is further independent evidence that
+  remote's default branch, so it is meant to change only through a PR even
+  without server-side branch protection. The branch is read from the local
+  `refs/remotes/<remote>/HEAD`, falling back to origin's. `git clone` sets
+  it and `git fetch` never updates it, so after the remote's default branch
+  is renamed, run `git remote set-head origin --auto`; if neither is set,
+  both `main` and `master` are protected. `ALLOW_DEFAULT_BRANCH_PUSH=1 git
+  push` lifts the block; a push still needs a recorded review, a deletion
+  does not, and like the other bypasses it is denied to agents via
+  `.claude/settings.json`. `--no-verify` and `SKIP_REVIEW_GATE=1` skip both checks. (CI,
+  if your project runs it, is further independent evidence that
   tests pass on the pushed state — but wiring that up is your project's own
   responsibility; this workflow's job ends at producing a well-vetted PR.)
 - **Secret and dependency scanning** — wire a secret scanner (e.g. gitleaks)

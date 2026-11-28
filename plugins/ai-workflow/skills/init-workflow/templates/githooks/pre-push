@@ -12,13 +12,15 @@
 #     git config core.hooksPath githooks
 #
 # Human bypass of both checks: git push --no-verify   or   SKIP_REVIEW_GATE=1 git push
-# Push to the default branch yourself: ALLOW_DEFAULT_BRANCH_PUSH=1 git push
-#   (the review check still applies to that push)
+# Push to the default branch: ALLOW_DEFAULT_BRANCH_PUSH=1 git push
+#   (a push still needs a recorded review; deleting the branch does not)
 # All three are denied to agents in .claude/settings.json (best-effort).
 #
-# The default branch is read from refs/remotes/<remote>/HEAD (falling back
-# to origin's), which git clone sets. If neither is set, both main and master
-# are protected; run `git remote set-head origin --auto` to fix that.
+# The default branch is read from the local refs/remotes/<remote>/HEAD
+# (falling back to origin's). git clone sets it and git fetch never updates
+# it, so after the remote's default branch is renamed, run
+# `git remote set-head origin --auto`. If neither is set, both main and
+# master are protected.
 #
 # Note: pushing an ANNOTATED tag always blocks — the hook sees the tag
 # object's SHA, which can never equal the reviewed commit SHA. Use
@@ -85,7 +87,7 @@ if [ "$default_blocked" -ne 0 ]; then
         echo "(Could not read the remote's default branch, so main and master are both protected." >&2
         echo " Fix with: git remote set-head origin --auto)" >&2
     fi
-    echo "To push to it yourself (still needs a recorded review): ALLOW_DEFAULT_BRANCH_PUSH=1 git push" >&2
+    echo "To push to it anyway (a push still needs a recorded review): ALLOW_DEFAULT_BRANCH_PUSH=1 git push" >&2
 fi
 if [ "$blocked" -ne 0 ]; then
     echo "" >&2
