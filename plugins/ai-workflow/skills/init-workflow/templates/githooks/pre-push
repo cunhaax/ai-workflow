@@ -1,5 +1,7 @@
 #!/bin/sh
-# Review gate: refuse to push commits that have not passed code review.
+# Review gate: refuse to push commits that have not passed code review, and
+# refuse direct pushes to (or deletion of) the remote's default branch, for
+# repos that have no server-side branch protection.
 #
 # The /feature workflow records a passing code-critic run by writing the
 # reviewed commit SHA to .review-passed (gitignored, one per worktree) via
@@ -9,7 +11,16 @@
 # One-time setup per clone (shared by all worktrees):
 #     git config core.hooksPath githooks
 #
-# Human bypass: git push --no-verify   or   SKIP_REVIEW_GATE=1 git push
+# Human bypass of both checks: git push --no-verify   or   SKIP_REVIEW_GATE=1 git push
+# Push to the default branch: ALLOW_DEFAULT_BRANCH_PUSH=1 git push
+#   (a push still needs a recorded review; deleting the branch does not)
+# All three are denied to agents in .claude/settings.json (best-effort).
+#
+# The default branch is read from the local refs/remotes/<remote>/HEAD
+# (falling back to origin's). git clone sets it and git fetch never updates
+# it, so after the remote's default branch is renamed, run
+# `git remote set-head origin --auto`. If neither is set, both main and
+# master are protected.
 #
 # Note: pushing an ANNOTATED tag always blocks — the hook sees the tag
 # object's SHA, which can never equal the reviewed commit SHA. Use
@@ -28,13 +39,39 @@
 
 [ "$SKIP_REVIEW_GATE" = "1" ] && exit 0
 
+# $1 is the remote's name (or its URL when pushing to a bare URL).
+default_branch() {
+    head="$(git symbolic-ref --quiet "refs/remotes/$1/HEAD" 2>/dev/null)" || return 1
+    echo "${head#"refs/remotes/$1/"}"
+}
+protected="$(default_branch "$1")" || protected="$(default_branch origin)" || protected=""
+if [ -n "$protected" ]; then
+    protected_refs="refs/heads/$protected"
+else
+    protected_refs="refs/heads/main refs/heads/master"
+fi
+
+is_protected() {
+    for p in $protected_refs; do
+        [ "$1" = "$p" ] && return 0
+    done
+    return 1
+}
+
 marker="$(git rev-parse --show-toplevel)/.review-passed"
 reviewed=""
 [ -f "$marker" ] && reviewed="$(cat "$marker")"
 
 zero=0000000000000000000000000000000000000000
 blocked=0
+default_blocked=0
 while read -r local_ref local_sha remote_ref remote_sha; do
+    # Refuse pushes to (and deletion of) the default branch.
+    if is_protected "$remote_ref" && [ "${ALLOW_DEFAULT_BRANCH_PUSH:-}" != "1" ]; then
+        echo "pre-push: BLOCKED — direct push to ${remote_ref#refs/heads/}, the default branch." >&2
+        default_blocked=1
+        continue
+    fi
     # Branch deletions push the zero SHA — nothing to review.
     [ "$local_sha" = "$zero" ] && continue
     if [ "$local_sha" != "$reviewed" ]; then
@@ -43,12 +80,24 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     fi
 done
 
+if [ "$default_blocked" -ne 0 ]; then
+    echo "" >&2
+    echo "The default branch only changes through a pull request: push a feature branch and open a PR." >&2
+    if [ -z "$protected" ]; then
+        echo "(Could not read the remote's default branch, so main and master are both protected." >&2
+        echo " Fix with: git remote set-head origin --auto)" >&2
+    fi
+    echo "To push to it anyway (a push still needs a recorded review): ALLOW_DEFAULT_BRANCH_PUSH=1 git push" >&2
+fi
 if [ "$blocked" -ne 0 ]; then
     echo "" >&2
     echo "The commit being pushed has not passed code review (Rule 4)." >&2
     echo "  1. Run the code-critic sub-agent (or /code-critic) on the committed state." >&2
-    echo "  2. After a passing review (no unresolved FAIL items), record it: scripts/review-ok.sh" >&2
+    echo "  2. After it passes with no FAIL items, record it: scripts/review-ok.sh" >&2
     echo "  3. Push again." >&2
     echo "Human bypass: git push --no-verify" >&2
 fi
-exit "$blocked"
+if [ "$blocked" -ne 0 ] || [ "$default_blocked" -ne 0 ]; then
+    exit 1
+fi
+exit 0

@@ -34,7 +34,7 @@ project-root/
 ├── .claude/
 │   └── settings.json                      # Permission rules guarding the review gate
 ├── githooks/
-│   └── pre-push                           # Review gate: blocks pushes of unreviewed commits
+│   └── pre-push                           # Review gate: blocks unreviewed commits and direct pushes to the default branch
 ├── scripts/
 │   ├── review-ok.sh                       # Records a passing review for the current HEAD
 │   └── check-hook-status.sh               # Reports whether the pre-push gate is actually wired up
@@ -271,7 +271,17 @@ your own CI — whatever fits your project) is on you, not this plugin:
   `.claude/settings.json`, best-effort), and `review-ok.sh` warns whenever
   `scripts/check-hook-status.sh` reports the gate isn't actually active —
   not just an unset `core.hooksPath`, but a foreign hook occupying the spot
-  too. (CI, if your project runs it, is further independent evidence that
+  too. The same hook also refuses direct pushes to (and deletion of) the
+  remote's default branch, so it is meant to change only through a PR even
+  without server-side branch protection. The branch is read from the local
+  `refs/remotes/<remote>/HEAD`, falling back to origin's. `git clone` sets
+  it and `git fetch` never updates it, so after the remote's default branch
+  is renamed, run `git remote set-head origin --auto`; if neither is set,
+  both `main` and `master` are protected. `ALLOW_DEFAULT_BRANCH_PUSH=1 git
+  push` lifts the block; a push still needs a recorded review, a deletion
+  does not, and like the other bypasses it is denied to agents via
+  `.claude/settings.json`. `--no-verify` and `SKIP_REVIEW_GATE=1` skip both checks. (CI,
+  if your project runs it, is further independent evidence that
   tests pass on the pushed state — but wiring that up is your project's own
   responsibility; this workflow's job ends at producing a well-vetted PR.)
 - **Secret and dependency scanning** — wire a secret scanner (e.g. gitleaks)
