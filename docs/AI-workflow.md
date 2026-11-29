@@ -127,13 +127,10 @@ plan's Tier. A substantive re-approval later in the same run rewrites it.
 any worktree, reading it by absolute path. Plain and `--from-plan` runs mark
 it `consumed: <PR URL>` once the PR opens (deleting it is a manual `rm`).
 From a linked worktree, `.workflow-plans/` is outside the working directory,
-so a sandbox or `permissions.blockReadsOutsideWorkingDirectories` blocks
-reading and writing it. `/init-workflow` run in that worktree offers to add it
-to `permissions.additionalDirectories` in the worktree's untracked, ignored
-`.claude/settings.local.json` (machine-specific, so never the committed
-`.claude/settings.json`), creating the folder first if needed; `/add-dir
-<path>` covers a single session. Whether an entry for a folder that doesn't
-exist yet takes effect is unverified, hence the folder is created first.
+so a sandbox or `permissions.blockReadsOutsideWorkingDirectories` can block
+reading and writing it. `/feature` then stops and asks; typing
+`/add-dir <main-worktree>/.workflow-plans` grants it for the session (whether
+that works before the folder exists is unverified).
 
 ## AGENTS.md
 

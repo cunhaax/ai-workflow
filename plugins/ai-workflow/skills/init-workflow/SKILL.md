@@ -157,30 +157,6 @@ scaffolded) and act on its one-line verdict:
 `.playwright-mcp/`, `.workflow-log/` if missing (create the file if needed);
 Step 5 checks for them.
 
-**`.claude/settings.local.json`** (linked worktrees only): `/feature` saves
-plans to `.workflow-plans/` in the main worktree, the parent of
-`git rev-parse --path-format=absolute --git-common-dir`. From a linked
-worktree that is outside the working directory, so a sandbox or
-`permissions.blockReadsOutsideWorkingDirectories` blocks the save
-- That parent isn't `git rev-parse --show-toplevel` (and the dir is named
-  `.git`, with no other `.git` segment: not a bare repo or submodule) and this
-  worktree's `.claude/settings.local.json` doesn't list
-  `<main worktree>/.workflow-plans` (or a parent of it) in
-  `permissions.additionalDirectories` → propose adding that absolute path
-  there, merged like `.claude/settings.json` (create the file if missing).
-  The folder doesn't exist yet → also create it, with a `.gitignore`
-  containing `*` (as `/feature` does)
-- Only into a file git doesn't track: directories from tracked settings don't
-  lift the read block, and the path is machine-specific. Tracked (`git
-  ls-files` lists it) → flag as unresolved; never `.claude/settings.json`. Not
-  ignored (`git check-ignore -q` fails) → also append it to `.gitignore`, so
-  it is never committed
-- Can't write it or create the folder (sandbox, permission, `.claude/` edits
-  denied) → don't stop the run; in Step 6, tell the user to type
-  `/add-dir <absolute path>` (path filled in) for this session, preceded by
-  the `mkdir` if the folder is missing, and show the JSON entry to add to the
-  file themselves to keep it
-
 Known limitation: no memory of a prior decline. A file the user chose not to
 scaffold (e.g. a deleted `docs/product-context/README.md`) is proposed again
 next run; answering "no" each time is the workaround.
@@ -189,8 +165,7 @@ next run; answering "no" each time is the workaround.
 - Present the full proposal in one block: files to scaffold, the
   `.claude/settings.json` merge diff, the `CLAUDE.md` append, any hook or
   settings conflict, any gate script that differs from its template (with
-  its diff), the `settings.local.json` entry, and what's already present
-  and left alone
+  its diff), and what's already present and left alone
 - Write only after confirmation, then run Q2 and act on its verdict
 
 **Assess `AGENTS.md`** (just scaffolded or pre-existing)
@@ -402,12 +377,11 @@ report what you can't fix.
 ### Step 6 — Report
 
 End with a short summary:
-- Written, file by file (incl. any `.claude/settings.json` or
-  `.claude/settings.local.json` merge, or `CLAUDE.md` import append)
+- Written, file by file (incl. any `.claude/settings.json` merge or
+  `CLAUDE.md` import append)
 - Already existing and left untouched (plain-content skips, pre-existing gate
   scripts correctly identified as this gate's and current with the template)
-- Declined appends, gate scripts left differing from their template, the
-  `/add-dir` step when `.claude/settings.local.json` couldn't be written, and
+- Declined appends, gate scripts left differing from their template, and
   unresolved hook/settings conflicts (Step 1, Step 5 item 2)
 - Deliberately deferred: open TODOs and what they disable, e.g. Sensitive
   Areas → the PR Tier floor (excluding Step 5 item 8's QA-finding-bullet
