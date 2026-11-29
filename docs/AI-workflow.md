@@ -129,9 +129,11 @@ it `consumed: <PR URL>` once the PR opens (deleting it is a manual `rm`).
 From a linked worktree, `.workflow-plans/` is outside the working directory,
 so a sandbox or `permissions.blockReadsOutsideWorkingDirectories` blocks
 reading and writing it. `/init-workflow` run in that worktree offers to add it
-to `permissions.additionalDirectories` in the worktree's untracked
+to `permissions.additionalDirectories` in the worktree's untracked, ignored
 `.claude/settings.local.json` (machine-specific, so never the committed
-`.claude/settings.json`); `/add-dir <path>` covers a single session.
+`.claude/settings.json`), creating the folder first if needed; `/add-dir
+<path>` covers a single session. Whether an entry for a folder that doesn't
+exist yet takes effect is unverified, hence the folder is created first.
 
 ## AGENTS.md
 

@@ -117,16 +117,19 @@ Then:
 - Exists and ours → check it's current:
   `cmp -s <dest> ${CLAUDE_SKILL_DIR}/templates/<same path>`
   - Exit 0 → current: leave as is (Step 5 item 1 checks it's executable)
-  - Exit 1 → differs from the installed plugin's template (give its version,
-    from `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`); the copy
-    may be older, customised, or newer than this install. Show
+  - Exit 1 and the destination is a symlink (`test -L <dest>`) → report the
+    mismatch only, never replace (the write would land in its target): a
+    Step 6 gap
+  - Exit 1, not a symlink → differs from the installed plugin's template
+    (give the installed plugin's version, from
+    `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`); the copy may be
+    older, customised, or newer than this install. Show
     `diff -u <dest> <template>` (exit 1 expected), say its `-` lines are what
     replacing removes, and offer to replace it. On confirmation:
     `cp <template> <dest>`, `chmod +x <dest>`, then `cmp -s` again (still
     differs → Rule 2). A declined replacement is an open gap Step 6 must name
-  - Destination is a symlink → compare, never replace (the write would land
-    in its target); a mismatch is reported only, as a Step 6 gap
-  - Any other exit, from `cmp` or `diff` → STOP per Rule 2, naming the reason
+  - Any other exit, or a failed `diff`, `cp` or `chmod` → STOP per Rule 2,
+    naming the reason
 
 *Q2. Is the gate actually wired up?* Run
 `${CLAUDE_SKILL_DIR}/templates/scripts/check-hook-status.sh` from the project
@@ -161,16 +164,22 @@ worktree that is outside the working directory, so a sandbox or
 `permissions.blockReadsOutsideWorkingDirectories` blocks the save
 - That parent isn't `git rev-parse --show-toplevel` (and the dir is named
   `.git`, with no other `.git` segment: not a bare repo or submodule) and this
-  worktree's `.claude/settings.local.json` lacks it → propose adding the
-  absolute `<main worktree>/.workflow-plans` to
-  `permissions.additionalDirectories` there, merged like
-  `.claude/settings.json` (create the file if missing)
-- Only into an untracked file (`git ls-files` lists nothing for it): directories
-  from tracked or committed settings don't lift the read block, and the path is
-  machine-specific. Tracked → flag as unresolved; never `.claude/settings.json`
-- Can't write it (sandbox, permission, `.claude/` edits denied) → Rule 2:
-  tell the user to type `/add-dir <absolute path>` (path filled in) for this
-  session, and show the JSON entry to add to the file themselves to keep it
+  worktree's `.claude/settings.local.json` doesn't list
+  `<main worktree>/.workflow-plans` (or a parent of it) in
+  `permissions.additionalDirectories` → propose adding that absolute path
+  there, merged like `.claude/settings.json` (create the file if missing).
+  The folder doesn't exist yet → also create it, with a `.gitignore`
+  containing `*` (as `/feature` does)
+- Only into a file git doesn't track: directories from tracked settings don't
+  lift the read block, and the path is machine-specific. Tracked (`git
+  ls-files` lists it) → flag as unresolved; never `.claude/settings.json`. Not
+  ignored (`git check-ignore -q` fails) → also append it to `.gitignore`, so
+  it is never committed
+- Can't write it or create the folder (sandbox, permission, `.claude/` edits
+  denied) → don't stop the run; in Step 6, tell the user to type
+  `/add-dir <absolute path>` (path filled in) for this session, preceded by
+  the `mkdir` if the folder is missing, and show the JSON entry to add to the
+  file themselves to keep it
 
 Known limitation: no memory of a prior decline. A file the user chose not to
 scaffold (e.g. a deleted `docs/product-context/README.md`) is proposed again
@@ -397,7 +406,8 @@ End with a short summary:
   `.claude/settings.local.json` merge, or `CLAUDE.md` import append)
 - Already existing and left untouched (plain-content skips, pre-existing gate
   scripts correctly identified as this gate's and current with the template)
-- Declined appends, gate scripts left differing from their template, and
+- Declined appends, gate scripts left differing from their template, the
+  `/add-dir` step when `.claude/settings.local.json` couldn't be written, and
   unresolved hook/settings conflicts (Step 1, Step 5 item 2)
 - Deliberately deferred: open TODOs and what they disable, e.g. Sensitive
   Areas → the PR Tier floor (excluding Step 5 item 8's QA-finding-bullet
