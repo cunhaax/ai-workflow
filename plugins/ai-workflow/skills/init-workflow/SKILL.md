@@ -102,7 +102,8 @@ independently:
   `READY_TO_CONFIGURE` also appear in `review-ok.sh`)
 - Known gap, accepted: `check-hook-status.sh` necessarily contains
   `.review-passed` too, so its content placed at `githooks/pre-push` would
-  misidentify as ours
+  misidentify as ours (it still differs from the template, so the currency
+  check below surfaces it)
 
 Then:
 - Missing → scaffold from the template, preserving the executable bit
@@ -113,7 +114,22 @@ Then:
     and a chained script can consume it before the gate's `while read` loop,
     giving a hook that exits 0 on every push with no error
   - A declined conflict is an open gap Step 6 must name
-- Exists and ours → leave as is (Step 5 item 1 checks it's executable)
+- Exists and ours → check it's current:
+  `cmp -s <dest> ${CLAUDE_SKILL_DIR}/templates/<same path>`
+  - Exit 0 → current: leave as is (Step 5 item 1 checks it's executable)
+  - Exit 1 and the destination is a symlink (`test -L <dest>`) → report the
+    mismatch only, never replace (the write would land in its target): a
+    Step 6 gap
+  - Exit 1, not a symlink → differs from the installed plugin's template
+    (give the installed plugin's version, from
+    `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`); the copy may be
+    older, customised, or newer than this install. Show
+    `diff -u <dest> <template>` (exit 1 expected), say its `-` lines are what
+    replacing removes, and offer to replace it. On confirmation:
+    `cp <template> <dest>`, `chmod +x <dest>`, then `cmp -s` again (still
+    differs → Rule 2). A declined replacement is an open gap Step 6 must name
+  - Any other exit, or a failed `diff`, `cp` or `chmod` → STOP per Rule 2,
+    naming the reason
 
 *Q2. Is the gate actually wired up?* Run
 `${CLAUDE_SKILL_DIR}/templates/scripts/check-hook-status.sh` from the project
@@ -136,8 +152,6 @@ scaffolded) and act on its one-line verdict:
   anything; report exactly what the script printed and leave reconciling to
   the human (coexisting would need their hook to invoke `githooks/pre-push`
   with correct stdin handling; not drafted here)
-- Known limitation, accepted: the marker check is presence, not version, so
-  a stale copy from before a plugin update still reads `ACTIVE`
 
 **`.gitignore`**: append `.review-passed`, `.qa-evidence/`,
 `.playwright-mcp/`, `.workflow-log/` if missing (create the file if needed);
@@ -150,7 +164,8 @@ next run; answering "no" each time is the workaround.
 **Confirm, then write**
 - Present the full proposal in one block: files to scaffold, the
   `.claude/settings.json` merge diff, the `CLAUDE.md` append, any hook or
-  settings conflict, and what's already present and left alone
+  settings conflict, any gate script that differs from its template (with
+  its diff), and what's already present and left alone
 - Write only after confirmation, then run Q2 and act on its verdict
 
 **Assess `AGENTS.md`** (just scaffolded or pre-existing)
@@ -286,6 +301,10 @@ report what you can't fix.
    executable, and references `DEST_FOREIGN` (the same three identity
    markers as Step 1). Existence alone isn't enough: a foreign file at any
    of the three paths would pass an existence check while enforcing nothing
+   - Each also matches its template byte for byte (`cmp -s`, as Step 1).
+     Report only, never offer: a mismatch Step 1 left (declined, or a
+     symlink) is its Step 6 gap, not reported twice; any other mismatch →
+     report it (Rule 2)
 2. The pre-push gate is active. Run `scripts/check-hook-status.sh` (the
    project's own copy, confirmed genuine by item 1; the same script Step 1
    and `scripts/review-ok.sh` use) and map the verdict:
@@ -361,9 +380,9 @@ End with a short summary:
 - Written, file by file (incl. any `.claude/settings.json` merge or
   `CLAUDE.md` import append)
 - Already existing and left untouched (plain-content skips, pre-existing gate
-  scripts correctly identified as this gate's)
-- Declined appends and unresolved hook/settings conflicts (Step 1, Step 5
-  item 2)
+  scripts correctly identified as this gate's and current with the template)
+- Declined appends, gate scripts left differing from their template, and
+  unresolved hook/settings conflicts (Step 1, Step 5 item 2)
 - Deliberately deferred: open TODOs and what they disable, e.g. Sensitive
   Areas → the PR Tier floor (excluding Step 5 item 8's QA-finding-bullet
   fallback note, not a deferral)
@@ -374,7 +393,8 @@ End with a short summary:
 For each item still open (incl. deferrals found in doctor mode, **excluding**
 Step 5's informational notes: item 8's absent-section offer, already made and,
 if accepted, acted on inside Step 5, and its QA-finding-bullet fallback note;
-and item 9's prose advisory), offer to run the relevant step (2–4) for just
+item 9's prose advisory; and gate scripts left differing, already offered in
+Step 1), offer to run the relevant step (2–4) for just
 that item now, so deferred TODOs are re-offered every run, not silently
 carried forward.
 
