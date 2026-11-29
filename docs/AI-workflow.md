@@ -126,11 +126,12 @@ plan's Tier. A substantive re-approval later in the same run rewrites it.
 `/feature --from-plan <slug>` later runs a saved plan from a feature branch in
 any worktree, reading it by absolute path. Plain and `--from-plan` runs mark
 it `consumed: <PR URL>` once the PR opens (deleting it is a manual `rm`).
-Reading it from another worktree works by default; writing or editing it
-there may need permission, and the directory may not exist yet on a first
-run, so unattended runs may need to allow writes to the main worktree (e.g.
-`--add-dir <main-worktree>`; unverified for a not-yet-existing
-`.workflow-plans/`).
+From a linked worktree, `.workflow-plans/` is outside the working directory,
+so a sandbox or `permissions.blockReadsOutsideWorkingDirectories` blocks
+reading and writing it. `/init-workflow` run in that worktree offers to add it
+to `permissions.additionalDirectories` in the worktree's untracked
+`.claude/settings.local.json` (machine-specific, so never the committed
+`.claude/settings.json`); `/add-dir <path>` covers a single session.
 
 ## AGENTS.md
 
@@ -636,9 +637,10 @@ reviewable like any other dependency bump.
 
 Re-run `/init-workflow` after every plugin update — in doctor mode it
 reports anything the update newly expects, the same as it reports any
-other setup drift, with one exception: gate-file identity is checked by
-content marker, not by being byte-current with the latest template, so a
-stale copy from before the update can still read as genuine.
+other setup drift. That includes the gate scripts: each one identified as
+this gate's is also compared with the installed template, and a copy that
+differs (older, customised, or newer) is shown as a diff and offered for
+replacement, never replaced unasked. A symlinked copy is only reported.
 
 ### Bundled MCP servers
 
