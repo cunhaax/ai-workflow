@@ -66,9 +66,20 @@ section stays `pending`.
   instead of writing there
 - `<branch>` = branch name with `/` replaced by `-` (`feat/login-form` →
   `.ai-workflow/logs/feat-login-form.md`)
-- Create the directory if missing, and ensure `.ai-workflow/.gitignore`
-  contains `*` (Read it; does not exist → write it). The log file exists →
-  this run updates it
+- Use only the file tools there (Read, Write, Edit; `Write` creates the
+  directory), never Bash: from a linked worktree the sandbox blocks Bash
+  there even when access is granted
+- Ensure `.ai-workflow/.gitignore`: Read it; does not exist → write `*`;
+  exists without a `*` line → STOP per Rule 2 (another tool's folder)
+- A permission blocks the access → STOP naming the setting and the fix:
+  `{"permissions": {"additionalDirectories": ["<main>/.ai-workflow"]}}` in
+  `<main>/.claude/settings.local.json` (this repo only; applies without a
+  restart), or `/add-dir <main>/.ai-workflow` for one session; never
+  user-level settings
+- Read `<main>/.workflow-log` (logs saved before 1.16.0): is a directory →
+  tell the user they aren't moved yet (`/init-workflow` prints the commands)
+  and ask before writing, since this branch's record may be there
+- The log file exists → this run updates it
 
 ### Step 2 — Capture the session pointers
 

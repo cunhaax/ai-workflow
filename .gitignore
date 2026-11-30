@@ -7,8 +7,8 @@
 # Page snapshots and console logs written by the bundled Playwright MCP server
 .playwright-mcp/
 
-# Local workflow-evaluation records written by /workflow-retro
+# Pre-1.16.0 locations of /workflow-retro logs and /feature plans, kept so a
+# clone that hasn't moved them yet stays clean. Since 1.16.0 both live in
+# .ai-workflow/, which ignores itself (see /init-workflow's doctor item 10).
 .workflow-log/
-
-# Approved plans saved by /feature --plan-only
 .workflow-plans/

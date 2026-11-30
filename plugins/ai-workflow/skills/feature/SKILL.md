@@ -78,13 +78,19 @@ worktree** (`<main>`): the parent of the `.git` dir printed by `git rev-parse
 --path-format=absolute --git-common-dir`. That parent still contains a `.git`
 segment (e.g. a submodule), or the dir's name is not `.git` (a bare repo) →
 ask the user where to write (for `--from-plan`, where to read).
+- Create, list, read and write `<main>/.ai-workflow/` only with the file
+  tools (Read, Write, Edit, Glob; Write creates missing folders), never with
+  Bash: from a linked worktree the sandbox blocks Bash there even with the
+  grant below (the **Local plan copy**'s `-ef` check is the one exception)
 - `.ai-workflow/` ignores itself: whoever creates it ensures its
-  `.gitignore` contains `*` (Read it; does not exist → write it)
+  `.gitignore`: Read it; does not exist → write `*`; exists without a `*`
+  line → STOP per Rule 2 (another tool's folder)
 - From a linked worktree, a permission blocks a Read, Write or Edit of this
   file or its folder (`permissions.blockReadsOutsideWorkingDirectories`,
   `permissions.blockWritesOutsideWorkingDirectories`, or a denied prompt) →
-  the STOP (1a: the warning) names the setting and the fix, paths absolute:
-  add `"<main>/.ai-workflow"` to `permissions.additionalDirectories` in
+  the STOP names the setting and the fix (at 1a's `depends-on` read, a
+  warning instead), paths absolute: add
+  `{"permissions": {"additionalDirectories": ["<main>/.ai-workflow"]}}` to
   `<main>/.claude/settings.local.json` (merged into any existing array; this
   repo only; applies without a restart), and if `<main>/.ai-workflow/` does
   not exist yet, create it first with a `.gitignore` containing `*`; for one
@@ -104,8 +110,8 @@ after this run writes the plan file (1d, `plan.md` → *Rewrite*) or loads it
 (`--from-plan`), write the same content there: ensure `.ai-workflow/`'s
 `.gitignore` as above, then Read the copy path; content → overwrite it with
 `Write` (the Read only lets `Write` replace it, never a source); does not
-exist → create it. Any other failure → STOP per Rule 2. Never read as a plan
-source, marked consumed or ownership-checked.
+exist → create it. Any other failure → STOP per Rule 2. Never asked about,
+read as a plan source, marked consumed or ownership-checked.
 
 **Ownership check**, before this run rewrites, removes or marks a plan file:
 the file still has the `slug`, `base-commit` and exact content this run last

@@ -383,8 +383,8 @@ report what you can't fix.
     named `.git` → not applicable (`/feature` asks for the location). Probe
     only with the Read tool: sandboxed Bash can't see outside the worktree
     - Migration: Read `<main>/.workflow-plans` and `<main>/.workflow-log`.
-      Is a directory → print, for the user's terminal, paths absolute and
-      quoted (for logs: `logs`, no `rm -f`):
+      Is a directory → print that folder's block, for the user's terminal,
+      with `<main>` absolute:
       ```sh
       mkdir -p '<main>/.ai-workflow/plans'
       printf '*\n' > '<main>/.ai-workflow/.gitignore'
@@ -392,10 +392,17 @@ report what you can't fix.
       rm -f '<main>/.workflow-plans/.gitignore'
       rmdir '<main>/.workflow-plans'
       ```
+      ```sh
+      mkdir -p '<main>/.ai-workflow/logs'
+      printf '*\n' > '<main>/.ai-workflow/.gitignore'
+      mv -n '<main>/.workflow-log/'*.md '<main>/.ai-workflow/logs/'
+      rmdir '<main>/.workflow-log'
+      ```
       Safe to re-run: `mv -n` never overwrites or nests, and `rmdir` leaves
       a folder with a clashing file for the next run to report. Does not
-      exist → nothing; both → "nothing to migrate". Anything else → "can't
-      check from this worktree; run `/init-workflow` in the main checkout"
+      exist → nothing; neither folder exists → "nothing to migrate". Anything
+      else → "can't check from this worktree; run `/init-workflow` in the
+      main checkout"
     - Access, linked worktree only (`<main>` ≠ `git rev-parse
       --path-format=absolute --show-toplevel`; else not applicable): Read
       `<main>/.ai-workflow/.gitignore`. Blocked or denied → unreachable;
