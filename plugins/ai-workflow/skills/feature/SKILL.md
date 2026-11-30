@@ -73,11 +73,39 @@ commit, push, or PR.
 
 Used by more than one phase file.
 
-**Plan file location**: `.workflow-plans/<slug>.md` under the **main
-worktree**: the parent of the `.git` dir printed by `git rev-parse
+**Plan file location**: `.ai-workflow/plans/<slug>.md` under the **main
+worktree** (`<main>`): the parent of the `.git` dir printed by `git rev-parse
 --path-format=absolute --git-common-dir`. That parent still contains a `.git`
 segment (e.g. a submodule), or the dir's name is not `.git` (a bare repo) →
 ask the user where to write (for `--from-plan`, where to read).
+- `.ai-workflow/` ignores itself: whoever creates it ensures its
+  `.gitignore` contains `*` (Read it; does not exist → write it)
+- From a linked worktree, a permission blocks a Read, Write or Edit of this
+  file or its folder (`permissions.blockReadsOutsideWorkingDirectories`,
+  `permissions.blockWritesOutsideWorkingDirectories`, or a denied prompt) →
+  the STOP (1a: the warning) names the setting and the fix, paths absolute:
+  add `"<main>/.ai-workflow"` to `permissions.additionalDirectories` in
+  `<main>/.claude/settings.local.json` (merged into any existing array; this
+  repo only; applies without a restart), and if `<main>/.ai-workflow/` does
+  not exist yet, create it first with a `.gitignore` containing `*`; for one
+  session only, `/add-dir <main>/.ai-workflow`. Never suggest user-level
+  settings
+- The file does not exist on a read → also say that plans saved before
+  1.16.0 stay in `<main>/.workflow-plans/` until moved, and that
+  `/init-workflow` prints the commands
+
+**Local plan copy**: `.ai-workflow/plans/<slug>.md` under `git rev-parse
+--path-format=absolute --show-toplevel`; the only plan path given to
+`review-guide`, whose script runs in Bash and so can't read a plan file
+outside the worktree. Path string equal to the plan file's, or (strings
+differ) `test <copy> -ef <plan file>` exits 0 → it is the plan file; write
+nothing (a non-zero exit means different files, not a failure). Otherwise,
+after this run writes the plan file (1d, `plan.md` → *Rewrite*) or loads it
+(`--from-plan`), write the same content there: ensure `.ai-workflow/`'s
+`.gitignore` as above, then Read the copy path; content → overwrite it with
+`Write` (the Read only lets `Write` replace it, never a source); does not
+exist → create it. Any other failure → STOP per Rule 2. Never read as a plan
+source, marked consumed or ownership-checked.
 
 **Ownership check**, before this run rewrites, removes or marks a plan file:
 the file still has the `slug`, `base-commit` and exact content this run last

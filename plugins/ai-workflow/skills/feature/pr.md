@@ -19,8 +19,8 @@ Blocker decided (or QA skipped).
 
 **Review guide**: before opening the PR, run the `review-guide` skill. It
 returns the Tier line and the Review guide. Pass it the default branch and the
-plan source: the plan file path this run last wrote (1d or `plan.md` →
-*Rewrite*) or `--from-plan` read;
+plan source: the **Local plan copy**'s path (`SKILL.md`) of the plan this run
+last wrote (1d or `plan.md` → *Rewrite*) or `--from-plan` read;
 `--plan-reapproved` after a `--from-plan` step 2 re-approval; nothing
 if no plan file was saved. Its paths are plain until the PR is open; then apply
 its step 4 (links) with the PR URL before posting the first comment.
@@ -77,7 +77,9 @@ Review/QA outcome and the guide cite the `D<n>`, not restate it.
 **Plan file**: after the PR opens, run `SKILL.md` → **Ownership check** on the
 file at the path this run last wrote (1d or `plan.md` → *Rewrite*) or read
 (`--from-plan`), then set the frontmatter's `consumed: <PR URL>` line
-(replacing any existing one). The check fails → ask. The edit fails → report
+(replacing any existing one). A permission blocks the check's read or the
+edit → report the PR URL and the block per Rule 2, with **Plan file
+location**'s fix (`SKILL.md`). The check fails → ask. The edit fails → report
 the PR URL and the failure per Rule 2. PR not opened → no marker
 
 ### After the PR is open

@@ -119,18 +119,36 @@ presents it via plan mode. The plan is one document with a fixed layout from
 `plan-draft`'s template, filled in place (the planner writes the plan sections
 and `## Delta`, `/feature` the two critique slots and the frontmatter), so
 what is approved is what is saved. Every `/feature` run that plans saves the
-approved plan (`--plan-only` then stops): it goes to `.workflow-plans/<slug>.md` under
-the main worktree — local-only like `.workflow-log/`, but self-ignored by a
-`.gitignore` inside the directory; its frontmatter `tier:` copies the approved
+approved plan (`--plan-only` then stops): it goes to `.ai-workflow/plans/<slug>.md` under
+the main worktree, in the local-only `.ai-workflow/` folder that also holds
+`/workflow-retro`'s `logs/` and ignores itself through its own `.gitignore`;
+its frontmatter `tier:` copies the approved
 plan's Tier. A substantive re-approval later in the same run rewrites it.
 `/feature --from-plan <slug>` later runs a saved plan from a feature branch in
 any worktree, reading it by absolute path. Plain and `--from-plan` runs mark
 it `consumed: <PR URL>` once the PR opens (deleting it is a manual `rm`).
-From a linked worktree, `.workflow-plans/` is outside the working directory,
-so a sandbox or `permissions.blockReadsOutsideWorkingDirectories` can block
-reading and writing it. `/feature` then stops and asks; typing
-`/add-dir <main-worktree>/.workflow-plans` grants it for the session (whether
-that works before the folder exists is unverified).
+
+From a linked worktree, `<main-worktree>/.ai-workflow/` is outside the
+working directory: `permissions.blockReadsOutsideWorkingDirectories` and
+`blockWritesOutsideWorkingDirectories` stop the file tools there, and the
+Bash sandbox stops Bash. Grant it per repo by adding
+`<main-worktree>/.ai-workflow` to `permissions.additionalDirectories` in the
+main checkout's untracked `.claude/settings.local.json`: linked-worktree
+sessions load that file, and the entry applies without a restart (create the
+folder first if it doesn't exist yet; a grant on a missing folder is
+unverified). `/add-dir <main-worktree>/.ai-workflow` grants it for one
+session. Never grant it in user-level settings, which would open the repo's
+plans and logs to every project. The grant doesn't reach sandboxed Bash, so
+whenever a run writes or loads a plan it also writes a *local plan copy* in
+the current worktree's own `.ai-workflow/plans/`, which the `review-guide`
+script reads (in the main worktree, the plan file itself); the copy is never
+read back or marked consumed. Without the grant `/feature` stops and names
+this fix, and `/init-workflow` run from a linked worktree checks it ahead of
+time. Before 1.16.0, plans and logs lived in `.workflow-plans/` and
+`.workflow-log/`: `/init-workflow` detects those folders and prints the
+commands to move them, nothing reads the old paths, and any
+`permissions.allow` rule or `additionalDirectories` entry naming them needs
+updating.
 
 ## AGENTS.md
 
@@ -381,7 +399,8 @@ outcome, QA dispositions). The Tier line and the guide come from the
 each file to its diff, once it is open.
 
 `SKILL.md` itself is a short dispatcher, plus the definitions the phases
-share (the plan file's location, and the ownership check before touching it).
+share (the plan file's location, the ownership check before touching it, and
+the local plan copy the review guide reads).
 The steps live in three phase files beside it, read when each phase starts:
 `plan.md` holds step 1, including saving and rewriting the plan file;
 `build.md` steps 2–8, including loading a saved plan for `--from-plan`; and
@@ -400,8 +419,9 @@ any permission prompt. Typically needed: `git add`, `git commit` and
 commands and its run command for QA, the bundled `review-guide` script,
 `gh pr create`/`gh pr comment`/`gh pr view`/`gh issue list`/`gh issue create`
 (or the tracker commands `AGENTS.md` → *Task Tracking* names), the bundled
-Playwright and context7 MCP tools, and writes to the main worktree's
-`.workflow-plans/` (above). Allow them before starting,
+Playwright and context7 MCP tools, and, from a linked worktree, the per-repo
+`.ai-workflow/` grant (above) and writes to the worktree's own
+`.ai-workflow/` copy. Allow them before starting,
 by answering "don't ask again" once or with narrow `permissions.allow` rules
 in a personal `.claude/settings.local.json`; never a broad `gh` wildcard, and
 never allow `gh pr ready` or `gh pr merge`. The script's path includes the
@@ -463,7 +483,9 @@ codebase, points *Review & Planning Guidance* at existing docs or seeds new
 ones, and validates the whole setup (hook wiring via
 `scripts/check-hook-status.sh`, `CLAUDE.md` import, `.gitignore`, settings,
 the `Commands` section, the guidance section resolving to real files, the
-Sensitive Areas patterns the PR Tier floor can check).
+Sensitive Areas patterns the PR Tier floor can check, and the shared
+`.ai-workflow/` folder: old folders to move, and access to the main
+worktree's `.ai-workflow/` from a linked worktree).
 Everything is proposed and confirmed before writing. Never edits the
 plugin's own mechanism. (Named `init-workflow` to avoid colliding with
 Claude Code's built-in `/init`.)
@@ -473,7 +495,7 @@ Claude Code's built-in `/init`.)
 Optional, run manually after a `/feature` session. Records the *outcome*
 half of the workflow evaluation — which steps ran or were skipped, cycle
 counts, what each critic caught and what was adopted — as one file per
-feature branch in `.workflow-log/` (gitignored, lives under the main
+feature branch in `.ai-workflow/logs/` (self-ignored, lives under the main
 worktree so records survive per-feature worktree deletion). Also records
 the session's transcript ID(s) so `/workflow-inspect` can later join the
 *cost* half. Over several features, these records are the evidence base for
@@ -702,7 +724,7 @@ this file.
   so plugin updates never collide with your rules.
 - **Tune the workflow itself with evidence, not intuition.** Run
   `/workflow-retro` at the end of feature sessions; the per-feature records in
-  `.workflow-log/` show what each step cost and caught over time. A step
+  `.ai-workflow/logs/` show what each step cost and caught over time. A step
   that keeps producing nothing is a candidate for a skip rule or removal — a
   step that keeps catching real problems has earned its place. Change the
   workflow's steps on that record, not on how a single session felt.

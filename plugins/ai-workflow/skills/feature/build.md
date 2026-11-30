@@ -45,6 +45,9 @@ no planning, critique (except the re-critique below) or approval, and
   LOW if not". Confidence LOW → STOP and present the critique as a decision;
   otherwise continue on the unamended plan, and put the verdict and amendments
   not applied in step 9's (`pr.md`) **Review outcome**
+- Once loading passes (every check above, including a STOP the user chose to
+  continue past), write the **Local plan copy** (`SKILL.md`) with exactly the
+  content read above, before step 2
 - The other `--from-plan` differences are marked in the steps below
 
 ## No automated test suite
