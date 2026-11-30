@@ -650,7 +650,14 @@ replacement, never replaced unasked. A symlinked copy is only reported.
 pinned-version `npx` so nothing needs installing by hand:
 
 - **`playwright`** (`@playwright/mcp`, `--browser chrome`) — the browser
-  `adversarial-qa` drives (see *Sub-agents* above).
+  `adversarial-qa` drives (see *Sub-agents* above). Its `env` keeps the
+  browser on the local app under test: every request goes to a dead proxy
+  (`127.0.0.1:9`, bypassed only for `localhost` and `127.0.0.1`), so a page
+  can't reach the internet. `PLAYWRIGHT_MCP_ALLOWED_ORIGINS` additionally
+  limits requests to `http://localhost:*` and `http://127.0.0.1:*`, but
+  upstream documents it as not a security boundary (it doesn't apply to
+  redirects) — the dead proxy is the real barrier. QA of a deployed or
+  non-localhost URL fails by design. Needs Node.js 20 or later.
 - **`context7`** (`@upstash/context7-mcp`) — up-to-date library/API docs.
   Not gated behind any sub-agent's `tools:` frontmatter — that restriction
   only applies to plugin sub-agents, not the main agent, which already has
