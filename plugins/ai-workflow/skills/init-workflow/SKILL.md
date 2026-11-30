@@ -375,12 +375,12 @@ report what you can't fix.
      `${CLAUDE_SKILL_DIR}` or a missing script → STOP per Rule 2 naming the
      reason; never guess a path
 10. **Shared `.ai-workflow/` folder** (`/feature` plans in `plans/`):
-    informational, never a validation
-    failure; never writes, moves or offers to write anything. `<main>` = the
-    parent of `git rev-parse --path-format=absolute --git-common-dir` (a
-    failure → Rule 2); a parent containing a `.git` segment, or a dir not
-    named `.git` → not applicable (`/feature` asks for the location). Probe
-    only with the Read tool: sandboxed Bash can't see outside the worktree
+    informational, never a validation failure; never writes, moves or offers
+    to write anything. `<main>` = the parent of `git rev-parse
+    --path-format=absolute --git-common-dir` (a failure → Rule 2); a parent
+    containing a `.git` segment, or a dir not named `.git` → not applicable
+    (`/feature` asks for the location). Probe only with the Read tool:
+    sandboxed Bash can't see outside the worktree
     - Migration: Read `<main>/.workflow-plans` and `<main>/.workflow-log`.
       `.workflow-plans` is a directory → print this block, for the user's
       terminal, with `<main>` absolute:

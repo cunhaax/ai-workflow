@@ -487,7 +487,7 @@ ones, and validates the whole setup (hook wiring via
 `scripts/check-hook-status.sh`, `CLAUDE.md` import, `.gitignore`, settings,
 the `Commands` section, the guidance section resolving to real files, the
 Sensitive Areas patterns the PR Tier floor can check, and the shared
-`.ai-workflow/` folder: old folders to move, and
+`.ai-workflow/` folder: an old plans folder to move, and
 access to the main worktree's `.ai-workflow/` from a linked worktree).
 Everything is proposed and confirmed before writing. Never edits the
 plugin's own mechanism. (Named `init-workflow` to avoid colliding with
