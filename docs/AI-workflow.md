@@ -120,8 +120,8 @@ presents it via plan mode. The plan is one document with a fixed layout from
 and `## Delta`, `/feature` the two critique slots and the frontmatter), so
 what is approved is what is saved. Every `/feature` run that plans saves the
 approved plan (`--plan-only` then stops): it goes to `.ai-workflow/plans/<slug>.md` under
-the main worktree, in the local-only `.ai-workflow/` folder that also holds
-`/workflow-retro`'s `logs/` and ignores itself through its own `.gitignore`;
+the main worktree, in the local-only `.ai-workflow/` folder that ignores
+itself through its own `.gitignore`;
 its frontmatter `tier:` copies the approved
 plan's Tier. A substantive re-approval later in the same run rewrites it.
 `/feature --from-plan <slug>` later runs a saved plan from a feature branch in
@@ -139,19 +139,19 @@ restart (observed, not documented by Claude Code; create the
 folder first if it doesn't exist yet; a grant on a missing folder is
 unverified). `/add-dir <main-worktree>/.ai-workflow` grants it for one
 session. Never grant it in user-level settings, which would open the repo's
-plans and logs to every project. The grant doesn't reach sandboxed Bash, so
+plans to every project. The grant doesn't reach sandboxed Bash, so
 whenever a run writes or loads a plan it also writes a *local plan copy* in
 the current worktree's own `.ai-workflow/plans/`, which the `review-guide`
 script reads (in the main worktree, the plan file itself); the copy is never
 read back or marked consumed. Without the grant `/feature` stops and names
 this fix, and `/init-workflow` run from a linked worktree checks it ahead of
-time. Before 1.16.0, plans and logs lived in `.workflow-plans/` and
-`.workflow-log/`: `/init-workflow` detects those folders and prints the
-commands to move them, nothing reads plans or logs from the old paths
-(`/workflow-retro` and `/workflow-inspect` only point out an unmoved
-`.workflow-log/`), and any
-`permissions.allow` rule or `additionalDirectories` entry naming them needs
-updating.
+time. Before 1.16.0, plans lived in `.workflow-plans/`: `/init-workflow`
+detects that folder and prints the commands to move it, nothing reads plans
+from the old path, and any `permissions.allow` rule or `additionalDirectories`
+entry naming it needs updating. `/workflow-retro` and `/workflow-inspect`,
+which wrote and read logs (in `.workflow-log/`, from 1.16.0 in
+`.ai-workflow/logs/`), were removed in 2.0.0; nothing reads either folder, and
+both can be deleted.
 
 ## AGENTS.md
 
@@ -487,32 +487,11 @@ ones, and validates the whole setup (hook wiring via
 `scripts/check-hook-status.sh`, `CLAUDE.md` import, `.gitignore`, settings,
 the `Commands` section, the guidance section resolving to real files, the
 Sensitive Areas patterns the PR Tier floor can check, and the shared
-`.ai-workflow/` folder: old folders to move, and
+`.ai-workflow/` folder: an old plans folder to move, and
 access to the main worktree's `.ai-workflow/` from a linked worktree).
 Everything is proposed and confirmed before writing. Never edits the
 plugin's own mechanism. (Named `init-workflow` to avoid colliding with
 Claude Code's built-in `/init`.)
-
-### `plugins/ai-workflow/skills/workflow-retro/SKILL.md` — `/workflow-retro`
-
-Optional, run manually after a `/feature` session. Records the *outcome*
-half of the workflow evaluation — which steps ran or were skipped, cycle
-counts, what each critic caught and what was adopted — as one file per
-feature branch in `.ai-workflow/logs/` (self-ignored, lives under the main
-worktree so records survive per-feature worktree deletion). Also records
-the session's transcript ID(s) so `/workflow-inspect` can later join the
-*cost* half. Over several features, these records are the evidence base for
-tuning the workflow — see *Evolving the System*.
-
-### `plugins/ai-workflow/skills/workflow-inspect/` — `/workflow-inspect`
-
-The retro's companion, run any time after a retro while the session
-transcripts still exist. Fills the record's `## Cost` section via a bundled
-read-only script (`inspect.py`, requires `python3`): tokens and wall-clock
-per sub-agent, and the handoff tax (files the planner read that the main
-agent re-read). Fails soft on anything unparseable. The transcript format is
-Claude Code internal and undocumented — the script observes it, it is not a
-contract.
 
 ## Sub-agents
 
@@ -539,9 +518,8 @@ interactively via `claude --agent <name>`.
   missed.
 
 There is no `feature` sub-agent — `feature` is a main-agent skill that
-orchestrates the four above; `review-guide`, `init-workflow`,
-`workflow-retro`, and `workflow-inspect` are likewise main-agent-only,
-interactive rather than delegated.
+orchestrates the four above; `review-guide` and `init-workflow` are likewise
+main-agent-only, interactive rather than delegated.
 
 Design choices: external sources (a private tracker card, a spec behind a
 login, a public page) are read by the main agent, which has every session
@@ -725,12 +703,12 @@ this file.
   counterpart (`docs/agent-rules/plan-critic.md` by default).
   The skills in `plugins/ai-workflow/skills/` stay project-agnostic and plugin-owned,
   so plugin updates never collide with your rules.
-- **Tune the workflow itself with evidence, not intuition.** Run
-  `/workflow-retro` at the end of feature sessions; the per-feature records in
-  `.ai-workflow/logs/` show what each step cost and caught over time. A step
+- **Tune the workflow itself with evidence, not intuition.** Over several
+  features, track what each step cost and caught. A step
   that keeps producing nothing is a candidate for a skip rule or removal — a
   step that keeps catching real problems has earned its place. Change the
-  workflow's steps on that record, not on how a single session felt.
+  workflow's steps on what several features show, not on how a single
+  session felt.
 - **Prefer build-enforced rules over prose.** When a new review rule is
   mechanically checkable, encode it as an architecture/fitness test instead of
   (or in addition to) skill text — tests don't drift, don't consume reviewer

@@ -123,8 +123,7 @@ plugins/ai-workflow/
 ├── .mcp.json                         # Bundled MCP servers (playwright, context7) — starts on plugin enable
 ├── agents/                           # Sub-agent definitions (planner, plan-critic, code-critic, adversarial-qa)
 └── skills/                           # Reusable knowledge: feature, plan-draft, plan-critic, code-critic,
-    │                                  #   adversarial-qa, review-guide, init-workflow, workflow-retro,
-    │                                  #   workflow-inspect
+    │                                  #   adversarial-qa, review-guide, init-workflow
     └── init-workflow/templates/      # THE scaffold source a fresh project's /init-workflow reads
 docs/
 ├── agent-rules/                      # This repo's own real review rules + risk lenses

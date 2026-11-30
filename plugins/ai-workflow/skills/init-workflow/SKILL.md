@@ -155,8 +155,7 @@ scaffolded) and act on its one-line verdict:
 
 **`.gitignore`**: append `.review-passed`, `.qa-evidence/`,
 `.playwright-mcp/` if missing (create the file if needed); Step 5 checks for
-them. (Plans and `/workflow-retro` logs live in `.ai-workflow/`, which ignores
-itself.)
+them. (Plans live in `.ai-workflow/`, which ignores itself.)
 
 Known limitation: no memory of a prior decline. A file the user chose not to
 scaffold (e.g. a deleted `docs/product-context/README.md`) is proposed again
@@ -375,16 +374,16 @@ report what you can't fix.
    - A non-zero exit, stderr, empty stdout, a timeout, an unexpanded
      `${CLAUDE_SKILL_DIR}` or a missing script → STOP per Rule 2 naming the
      reason; never guess a path
-10. **Shared `.ai-workflow/` folder** (`/feature` plans in `plans/`,
-    `/workflow-retro` logs in `logs/`): informational, never a validation
-    failure; never writes, moves or offers to write anything. `<main>` = the
-    parent of `git rev-parse --path-format=absolute --git-common-dir` (a
-    failure → Rule 2); a parent containing a `.git` segment, or a dir not
-    named `.git` → not applicable (`/feature` asks for the location). Probe
-    only with the Read tool: sandboxed Bash can't see outside the worktree
+10. **Shared `.ai-workflow/` folder** (`/feature` plans in `plans/`):
+    informational, never a validation failure; never writes, moves or offers
+    to write anything. `<main>` = the parent of `git rev-parse
+    --path-format=absolute --git-common-dir` (a failure → Rule 2); a parent
+    containing a `.git` segment, or a dir not named `.git` → not applicable
+    (`/feature` asks for the location). Probe only with the Read tool:
+    sandboxed Bash can't see outside the worktree
     - Migration: Read `<main>/.workflow-plans` and `<main>/.workflow-log`.
-      Is a directory → print that folder's block, for the user's terminal,
-      with `<main>` absolute:
+      `.workflow-plans` is a directory → print this block, for the user's
+      terminal, with `<main>` absolute:
       ```sh
       mkdir -p '<main>/.ai-workflow/plans'
       [ -e '<main>/.ai-workflow/.gitignore' ] || printf '*\n' > '<main>/.ai-workflow/.gitignore'
@@ -392,12 +391,8 @@ report what you can't fix.
       rm -f '<main>/.workflow-plans/.gitignore'
       rmdir '<main>/.workflow-plans' || printf '*\n' > '<main>/.workflow-plans/.gitignore'
       ```
-      ```sh
-      mkdir -p '<main>/.ai-workflow/logs'
-      [ -e '<main>/.ai-workflow/.gitignore' ] || printf '*\n' > '<main>/.ai-workflow/.gitignore'
-      mv -n '<main>/.workflow-log/'*.md '<main>/.ai-workflow/logs/'
-      rmdir '<main>/.workflow-log'
-      ```
+      `.workflow-log` is a directory → one line: it holds logs from the
+      removed `/workflow-retro`, nothing reads it, and it can be deleted.
       Safe to re-run: `mv -n` never overwrites or nests, and `rmdir` leaves
       a folder with a clashing file (still ignored) for the next run to
       report. Does not
