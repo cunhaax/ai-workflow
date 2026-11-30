@@ -7,8 +7,10 @@
 # Page snapshots and console logs written by the bundled Playwright MCP server
 .playwright-mcp/
 
-# Pre-1.16.0 locations of /workflow-retro logs and /feature plans, kept so a
-# clone that hasn't moved them yet stays clean. Since 1.16.0 both live in
-# .ai-workflow/, which ignores itself (see /init-workflow's doctor item 10).
+# Pre-1.16.0 location of /feature plans, kept so a clone that hasn't moved
+# them yet stays clean (since 1.16.0 plans live in .ai-workflow/, which
+# ignores itself; see /init-workflow's doctor item 10). .workflow-log/ held
+# logs from /workflow-retro, removed in 2.0.0; still ignored so a leftover
+# folder stays out of git status.
 .workflow-log/
 .workflow-plans/

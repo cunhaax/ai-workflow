@@ -139,19 +139,19 @@ restart (observed, not documented by Claude Code; create the
 folder first if it doesn't exist yet; a grant on a missing folder is
 unverified). `/add-dir <main-worktree>/.ai-workflow` grants it for one
 session. Never grant it in user-level settings, which would open the repo's
-plans and logs to every project. The grant doesn't reach sandboxed Bash, so
+plans to every project. The grant doesn't reach sandboxed Bash, so
 whenever a run writes or loads a plan it also writes a *local plan copy* in
 the current worktree's own `.ai-workflow/plans/`, which the `review-guide`
 script reads (in the main worktree, the plan file itself); the copy is never
 read back or marked consumed. Without the grant `/feature` stops and names
 this fix, and `/init-workflow` run from a linked worktree checks it ahead of
-time. Before 1.16.0, plans and logs lived in `.workflow-plans/` and
-`.workflow-log/`: `/init-workflow` detects those folders and prints the
-commands to move them, nothing reads plans or logs from the old paths, and any
-`permissions.allow` rule or `additionalDirectories` entry naming them needs
-updating. `/workflow-retro` and `/workflow-inspect`, which wrote and read the
-logs, were removed in 2.0.0; old records in `.ai-workflow/logs/` are left in
-place and no longer read.
+time. Before 1.16.0, plans lived in `.workflow-plans/`: `/init-workflow`
+detects that folder and prints the commands to move it, nothing reads plans
+from the old path, and any `permissions.allow` rule or `additionalDirectories`
+entry naming it needs updating. `/workflow-retro` and `/workflow-inspect`,
+which wrote and read logs (in `.workflow-log/`, from 1.16.0 in
+`.ai-workflow/logs/`), were removed in 2.0.0; nothing reads either folder, and
+both can be deleted.
 
 ## AGENTS.md
 
@@ -707,7 +707,8 @@ this file.
   features, track what each step cost and caught. A step
   that keeps producing nothing is a candidate for a skip rule or removal — a
   step that keeps catching real problems has earned its place. Change the
-  workflow's steps on that record, not on how a single session felt.
+  workflow's steps on what several features show, not on how a single
+  session felt.
 - **Prefer build-enforced rules over prose.** When a new review rule is
   mechanically checkable, encode it as an architecture/fitness test instead of
   (or in addition to) skill text — tests don't drift, don't consume reviewer
