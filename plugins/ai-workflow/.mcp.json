@@ -2,11 +2,16 @@
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@0.0.83", "--browser", "chrome"]
+      "args": ["-y", "@playwright/mcp@0.0.86", "--browser", "chrome"],
+      "env": {
+        "PLAYWRIGHT_MCP_PROXY_SERVER": "http://127.0.0.1:9",
+        "PLAYWRIGHT_MCP_PROXY_BYPASS": "localhost,127.0.0.1",
+        "PLAYWRIGHT_MCP_ALLOWED_ORIGINS": "http://localhost:*;http://127.0.0.1:*"
+      }
     },
     "context7": {
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp@4.1.1"]
+      "args": ["-y", "@upstash/context7-mcp@4.9.1"]
     }
   }
 }
