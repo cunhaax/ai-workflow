@@ -22,7 +22,7 @@ the transcript retention window.
 
 ## Input
 
-- `.workflow-log/` records whose `## Cost` is `pending` or `pending
+- `.ai-workflow/logs/` records whose `## Cost` is `pending` or `pending
   re-inspection`
 - `python3`; `inspect.py` in this skill's directory (read-only: parses
   transcripts, prints markdown to stdout)
@@ -35,15 +35,21 @@ the transcript retention window.
 - **The only mutation is the log file**: replacing the `## Cost` section of
   the chosen record(s), after the user confirms. The one other edit allowed
   is adding session IDs to the record's `Sessions:` line (step 4), also
-  after the user confirms. Never commit anything; `.workflow-log/` stays
+  after the user confirms. Never commit anything; `.ai-workflow/logs/` stays
   local
 
 ## Steps
 
 ### Step 1 — Pick the record(s)
 
-- Log directory, as in `/workflow-retro`: `.workflow-log/` under the main
-  worktree (parent of `git rev-parse --path-format=absolute --git-common-dir`)
+- Read `<main>/.workflow-log` (logs saved before 1.16.0; `<main>` = parent
+  of `git rev-parse --path-format=absolute --git-common-dir`): is a directory
+  → tell the user its records aren't listed until moved (`/init-workflow`
+  prints the commands); anything else (absent, blocked) → carry on
+- Log directory, as in `/workflow-retro`: `.ai-workflow/logs/` under
+  `<main>`. Run it from the main checkout: from a linked worktree the sandbox
+  can block listing that folder. Can't list it → say so and stop, never
+  report "every record is already inspected"
 - List records whose `## Cost` is still `pending` or is marked `pending
   re-inspection` (sessions were added after the last inspect; Step 5 replaces
   the whole section, marker included)

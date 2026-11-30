@@ -8,9 +8,13 @@
 # /feature step 9 pastes it verbatim, last, in the review guide at the top of
 # the PR's first comment (--links lines are entries the guide's author
 # extends, see below).
-#   <plan-file>        absolute path of the saved plan (.workflow-plans/<slug>.md
-#                      under the main worktree; the caller passes it, nothing
-#                      is resolved here)
+#   <plan-file>        absolute path of the plan file inside the current work
+#                      tree (/feature's local plan copy,
+#                      .ai-workflow/plans/<slug>.md under the work tree root;
+#                      in the main worktree, the saved plan itself), so a
+#                      sandbox blocking reads outside the working directory
+#                      does not hide it; the caller passes it, nothing is
+#                      resolved here
 #   --plan-reapproved  a --from-plan run was re-approved at step 2, so the saved
 #                      plan is stale: the unplanned list is not computed
 #   (no 2nd argument)  no plan file was saved

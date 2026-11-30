@@ -154,8 +154,9 @@ scaffolded) and act on its one-line verdict:
   with correct stdin handling; not drafted here)
 
 **`.gitignore`**: append `.review-passed`, `.qa-evidence/`,
-`.playwright-mcp/`, `.workflow-log/` if missing (create the file if needed);
-Step 5 checks for them.
+`.playwright-mcp/` if missing (create the file if needed); Step 5 checks for
+them. (Plans and `/workflow-retro` logs live in `.ai-workflow/`, which ignores
+itself.)
 
 Known limitation: no memory of a prior decline. A file the user chose not to
 scaffold (e.g. a deleted `docs/product-context/README.md`) is proposed again
@@ -183,7 +184,8 @@ next run; answering "no" each time is the workaround.
 - Mostly open → **first-run mode**: Steps 2–4, then validate
 - Mostly filled → **doctor mode**: skip to Step 5, then report only what is
   open or drifted (plus Step 5 item 8's two informational Task Tracking
-  notes and item 9's prose advisory, which are neither, by design)
+  notes, item 9's prose advisory and item 10's results, which are neither,
+  by design)
 
 ### Step 2 — Detect the commands, propose, confirm
 
@@ -318,8 +320,8 @@ report what you can't fix.
      report exactly what the script printed; leave reconciling to the human
      (see Step 1 on why chaining isn't offered)
 3. `CLAUDE.md` exists and contains `@AGENTS.md`
-4. `.gitignore` covers `.review-passed`, `.qa-evidence/`, `.playwright-mcp/`,
-   `.workflow-log/`
+4. `.gitignore` covers `.review-passed`, `.qa-evidence/`, `.playwright-mcp/`
+   (an old `.workflow-log/` entry is neither required nor flagged)
 5. `.claude/settings.json` has the `deny` rules for the push-bypass flags,
    and no leftover `ask` entry mentioning `scripts/review-ok.sh` (an old
    template rule; offer to remove it)
@@ -373,6 +375,45 @@ report what you can't fix.
    - A non-zero exit, stderr, empty stdout, a timeout, an unexpanded
      `${CLAUDE_SKILL_DIR}` or a missing script → STOP per Rule 2 naming the
      reason; never guess a path
+10. **Shared `.ai-workflow/` folder** (`/feature` plans in `plans/`,
+    `/workflow-retro` logs in `logs/`): informational, never a validation
+    failure; never writes, moves or offers to write anything. `<main>` = the
+    parent of `git rev-parse --path-format=absolute --git-common-dir` (a
+    failure → Rule 2); a parent containing a `.git` segment, or a dir not
+    named `.git` → not applicable (`/feature` asks for the location). Probe
+    only with the Read tool: sandboxed Bash can't see outside the worktree
+    - Migration: Read `<main>/.workflow-plans` and `<main>/.workflow-log`.
+      Is a directory → print that folder's block, for the user's terminal,
+      with `<main>` absolute:
+      ```sh
+      mkdir -p '<main>/.ai-workflow/plans'
+      [ -e '<main>/.ai-workflow/.gitignore' ] || printf '*\n' > '<main>/.ai-workflow/.gitignore'
+      mv -n '<main>/.workflow-plans/'*.md '<main>/.ai-workflow/plans/'
+      rm -f '<main>/.workflow-plans/.gitignore'
+      rmdir '<main>/.workflow-plans' || printf '*\n' > '<main>/.workflow-plans/.gitignore'
+      ```
+      ```sh
+      mkdir -p '<main>/.ai-workflow/logs'
+      [ -e '<main>/.ai-workflow/.gitignore' ] || printf '*\n' > '<main>/.ai-workflow/.gitignore'
+      mv -n '<main>/.workflow-log/'*.md '<main>/.ai-workflow/logs/'
+      rmdir '<main>/.workflow-log'
+      ```
+      Safe to re-run: `mv -n` never overwrites or nests, and `rmdir` leaves
+      a folder with a clashing file (still ignored) for the next run to
+      report. Does not
+      exist → nothing; neither folder exists → "nothing to migrate". Anything
+      else → "can't check from this worktree; run `/init-workflow` in the
+      main checkout"
+    - Access, linked worktree only (`<main>` ≠ `git rev-parse
+      --path-format=absolute --show-toplevel`; else not applicable): Read
+      `<main>/.ai-workflow/.gitignore`. Blocked or denied → unreachable;
+      print `{"permissions": {"additionalDirectories":
+      ["<main>/.ai-workflow"]}}` for `<main>/.claude/settings.local.json`
+      (merged into any existing array; this repo only; applies without a
+      restart), and if `<main>/.ai-workflow/` does not exist yet, create it
+      first with a `.gitignore` containing `*`; never user-level settings.
+      Anything else → reads not blocked; one line: if saving there is still
+      blocked, the same entry covers writes
 
 ### Step 6 — Report
 
@@ -393,7 +434,8 @@ End with a short summary:
 For each item still open (incl. deferrals found in doctor mode, **excluding**
 Step 5's informational notes: item 8's absent-section offer, already made and,
 if accepted, acted on inside Step 5, and its QA-finding-bullet fallback note;
-item 9's prose advisory; and gate scripts left differing, already offered in
+item 9's prose advisory; item 10's printed settings entry and migration
+commands; and gate scripts left differing, already offered in
 Step 1), offer to run the relevant step (2–4) for just
 that item now, so deferred TODOs are re-offered every run, not silently
 carried forward.

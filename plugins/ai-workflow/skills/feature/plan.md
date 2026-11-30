@@ -117,8 +117,9 @@ Enter plan mode. Stay in it through 1a–1c; exit only in 1c on approval.
 
 After approval and leaving plan mode (every run does; a later re-approval
 rewrites the file via 1c → *Rewrite* below, not here):
-- Write the plan to `SKILL.md` → **Plan file location**. Ensure the directory
-  exists and has a `.gitignore` containing `*`, so plans are never committed.
+- First ensure `.ai-workflow/` has its `.gitignore` (`SKILL.md` → **Plan file
+  location**), so plans are never committed; then write the plan there, with
+  the tools it names (`Write` creates the directory).
   The slug must match `a-z0-9-`, max 30 characters (a rename that doesn't →
   ask again). File exists → ask: overwrite or rename the slug (fold the new
   slug into the plan text: `**Slug:**` and every `AC-`/`EDGE-` ID and tag, as
@@ -131,8 +132,9 @@ rewrites the file via 1c → *Rewrite* below, not here):
   - `depends-on`: as in 1a (`--plan-only`), `[]` in any other run
   - `tier`: the number on the approved plan text's `**Tier:**` line, after
     approval edits are folded in
-- Remember the absolute path written. A write that fails (resolve, mkdir,
-  write) → STOP per Rule 2
+- Remember the absolute path written. A write that fails (resolve, write) →
+  STOP per Rule 2
+- Then write the **Local plan copy** (`SKILL.md`)
 
 ## Output
 
@@ -153,3 +155,5 @@ after this run saved it at 1d (in practice, from a step 2 material deviation):
   (collision rule applies) and remember it in place of the old one, then
   remove the old file this run wrote, only if it still passes the ownership
   check. A minor deviation at step 2 does not rewrite
+- Then rewrite the **Local plan copy** (`SKILL.md`); a renamed slug writes
+  it at the new path and leaves the old copy

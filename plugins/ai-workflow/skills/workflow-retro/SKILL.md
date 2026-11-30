@@ -3,7 +3,7 @@ name: workflow-retro
 description: >
   Records a feature's workflow outcome (steps run or skipped, review rounds,
   what each critic caught, short judgment) as a fixed-schema file in
-  .workflow-log/. Use at the end of a /feature session, after the PR is
+  .ai-workflow/logs/. Use at the end of a /feature session, after the PR is
   opened or the feature is abandoned.
 license: MIT
 metadata:
@@ -30,8 +30,9 @@ section stays `pending`.
 
 - **Facts come from artifacts**, not memory alone, when an artifact exists.
   Anything not established → `unknown`, never a guess
-- **The log is local evaluation data.** `.workflow-log/` is gitignored; never
-  commit it or move it into repo history
+- **The log is local evaluation data.** `.ai-workflow/logs/` is git-ignored
+  (its `.ai-workflow/` folder ignores itself); never commit it or move it into
+  repo history
 - **One file per feature branch.** File exists for the current branch (a
   previous retro, or a multi-session feature) → update it (fill gaps, correct
   facts, append the new session ID), no duplicate. Never overwrite a `## Cost`
@@ -45,7 +46,8 @@ section stays `pending`.
     the branch name (its PR is already merged, or its dates are far from this
     session's) → ask the user: replace it, or pick another filename. Never
     merge two features into one record
-- The only mutation is writing the log file (and creating its directory)
+- The only mutation is writing the log file (and creating its directory and
+  `.ai-workflow/.gitignore`)
 - Assumes a `/feature` session. Partial workflow (ad-hoc `/plan-draft`,
   review-only pass) → record what applies, mark the rest `n/a`
 
@@ -53,7 +55,7 @@ section stays `pending`.
 
 ### Step 1 — Locate the log target
 
-- Path: `.workflow-log/<branch>.md` under the repository's **main worktree**
+- Path: `.ai-workflow/logs/<branch>.md` under the repository's **main worktree**
   (feature worktrees get deleted after merge; the log must outlive them)
 - Resolve with a single `git rev-parse --path-format=absolute --git-common-dir`:
   the **parent** of the printed shared `.git` dir is the main worktree root
@@ -63,8 +65,24 @@ section stays `pending`.
   `.git/modules/`) → unusual layout; ask the user where the log should live
   instead of writing there
 - `<branch>` = branch name with `/` replaced by `-` (`feat/login-form` →
-  `.workflow-log/feat-login-form.md`)
-- Create the directory if missing. File exists → this run updates it
+  `.ai-workflow/logs/feat-login-form.md`)
+- Read `<main>/.workflow-log` (logs saved before 1.16.0): is a directory →
+  tell the user they aren't moved yet (`/init-workflow` prints the commands)
+  and ask before writing, since this branch's record may be there; anything
+  else (absent, blocked) → carry on
+- From a linked worktree, use only Read, Write and Edit there (`Write`
+  creates the directory), never Bash: the sandbox blocks Bash there even
+  when access is granted
+- A permission blocks the access → STOP naming the setting and the fix:
+  `{"permissions": {"additionalDirectories": ["<main>/.ai-workflow"]}}` in
+  `<main>/.claude/settings.local.json` (merged into any existing array; this
+  repo only; applies without a restart), and if `<main>/.ai-workflow/` does
+  not exist yet, create it first with a `.gitignore` containing `*`; or
+  `/add-dir <main>/.ai-workflow` for one session; never user-level settings
+- Right before writing the log (Step 4), ensure `.ai-workflow/.gitignore`:
+  Read it; does not exist → write `*`; exists without a `*` line → STOP per
+  Rule 2 (another tool's folder)
+- The log file exists → this run updates it
 
 ### Step 2 — Capture the session pointers
 
@@ -161,6 +179,6 @@ pending — run /workflow-inspect before the session transcripts are pruned
 
 ## Output
 
-- `.workflow-log/<branch>.md` (new or updated); Cost left as it is (marked
+- `.ai-workflow/logs/<branch>.md` (new or updated); Cost left as it is (marked
   `pending re-inspection` if sessions were added), or `pending` if the
   record is new
