@@ -78,13 +78,14 @@ worktree** (`<main>`): the parent of the `.git` dir printed by `git rev-parse
 --path-format=absolute --git-common-dir`. That parent still contains a `.git`
 segment (e.g. a submodule), or the dir's name is not `.git` (a bare repo) →
 ask the user where to write (for `--from-plan`, where to read).
-- Create, list, read and write `<main>/.ai-workflow/` only with the file
-  tools (Read, Write, Edit, Glob; Write creates missing folders), never with
-  Bash: from a linked worktree the sandbox blocks Bash there even with the
-  grant below (the **Local plan copy**'s `-ef` check is the one exception)
-- `.ai-workflow/` ignores itself: whoever creates it ensures its
-  `.gitignore`: Read it; does not exist → write `*`; exists without a `*`
-  line → STOP per Rule 2 (another tool's folder)
+- From a linked worktree, touch `<main>/.ai-workflow/` only with Read, Write
+  and Edit (`Write` creates missing folders), never with Bash: the sandbox
+  blocks Bash there even with the grant below. A file to remove there (e.g.
+  *Rewrite*'s old file) → leave it and tell the user its path
+- Each `.ai-workflow/` (here, and the **Local plan copy**'s in the worktree)
+  ignores itself; whoever creates it ensures its `.gitignore`: Read it; does
+  not exist → write `*`; exists without a `*` line → STOP per Rule 2
+  (another tool's folder)
 - From a linked worktree, a permission blocks a Read, Write or Edit of this
   file or its folder (`permissions.blockReadsOutsideWorkingDirectories`,
   `permissions.blockWritesOutsideWorkingDirectories`, or a denied prompt) →
@@ -103,15 +104,14 @@ ask the user where to write (for `--from-plan`, where to read).
 **Local plan copy**: `.ai-workflow/plans/<slug>.md` under `git rev-parse
 --path-format=absolute --show-toplevel`; the only plan path given to
 `review-guide`, whose script runs in Bash and so can't read a plan file
-outside the worktree. Path string equal to the plan file's, or (strings
-differ) `test <copy> -ef <plan file>` exits 0 → it is the plan file; write
-nothing (a non-zero exit means different files, not a failure). Otherwise,
-after this run writes the plan file (1d, `plan.md` → *Rewrite*) or loads it
-(`--from-plan`), write the same content there: ensure `.ai-workflow/`'s
-`.gitignore` as above, then Read the copy path; content → overwrite it with
-`Write` (the Read only lets `Write` replace it, never a source); does not
-exist → create it. Any other failure → STOP per Rule 2. Never asked about,
-read as a plan source, marked consumed or ownership-checked.
+outside the worktree. Same path as the plan file → it is the plan file;
+write nothing. Otherwise, after this run writes the plan file (1d, `plan.md`
+→ *Rewrite*) or loads it (`--from-plan`), write the same content there:
+ensure the worktree's own `.ai-workflow/.gitignore` (as above), then Read
+the copy path; content → overwrite it with `Write` (the Read only lets
+`Write` replace it, never a source); does not exist → create it. Any other
+failure → STOP per Rule 2. Never asked about, read as a plan source, marked
+consumed or ownership-checked.
 
 **Ownership check**, before this run rewrites, removes or marks a plan file:
 the file still has the `slug`, `base-commit` and exact content this run last

@@ -134,7 +134,8 @@ working directory: `permissions.blockReadsOutsideWorkingDirectories` and
 Bash sandbox stops Bash. Grant it per repo by adding
 `<main-worktree>/.ai-workflow` to `permissions.additionalDirectories` in the
 main checkout's untracked `.claude/settings.local.json`: linked-worktree
-sessions load that file, and the entry applies without a restart (create the
+sessions were observed to load that file and to apply the entry without a
+restart (observed, not documented by Claude Code; create the
 folder first if it doesn't exist yet; a grant on a missing folder is
 unverified). `/add-dir <main-worktree>/.ai-workflow` grants it for one
 session. Never grant it in user-level settings, which would open the repo's
@@ -146,7 +147,9 @@ read back or marked consumed. Without the grant `/feature` stops and names
 this fix, and `/init-workflow` run from a linked worktree checks it ahead of
 time. Before 1.16.0, plans and logs lived in `.workflow-plans/` and
 `.workflow-log/`: `/init-workflow` detects those folders and prints the
-commands to move them, nothing reads the old paths, and any
+commands to move them, nothing reads plans or logs from the old paths
+(`/workflow-retro` and `/workflow-inspect` only point out an unmoved
+`.workflow-log/`), and any
 `permissions.allow` rule or `additionalDirectories` entry naming them needs
 updating.
 

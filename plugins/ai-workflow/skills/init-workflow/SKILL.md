@@ -387,19 +387,20 @@ report what you can't fix.
       with `<main>` absolute:
       ```sh
       mkdir -p '<main>/.ai-workflow/plans'
-      printf '*\n' > '<main>/.ai-workflow/.gitignore'
+      [ -e '<main>/.ai-workflow/.gitignore' ] || printf '*\n' > '<main>/.ai-workflow/.gitignore'
       mv -n '<main>/.workflow-plans/'*.md '<main>/.ai-workflow/plans/'
       rm -f '<main>/.workflow-plans/.gitignore'
-      rmdir '<main>/.workflow-plans'
+      rmdir '<main>/.workflow-plans' || printf '*\n' > '<main>/.workflow-plans/.gitignore'
       ```
       ```sh
       mkdir -p '<main>/.ai-workflow/logs'
-      printf '*\n' > '<main>/.ai-workflow/.gitignore'
+      [ -e '<main>/.ai-workflow/.gitignore' ] || printf '*\n' > '<main>/.ai-workflow/.gitignore'
       mv -n '<main>/.workflow-log/'*.md '<main>/.ai-workflow/logs/'
       rmdir '<main>/.workflow-log'
       ```
       Safe to re-run: `mv -n` never overwrites or nests, and `rmdir` leaves
-      a folder with a clashing file for the next run to report. Does not
+      a folder with a clashing file (still ignored) for the next run to
+      report. Does not
       exist → nothing; neither folder exists → "nothing to migrate". Anything
       else → "can't check from this worktree; run `/init-workflow` in the
       main checkout"
