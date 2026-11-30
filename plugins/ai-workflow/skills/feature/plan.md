@@ -117,9 +117,9 @@ Enter plan mode. Stay in it through 1a–1c; exit only in 1c on approval.
 
 After approval and leaving plan mode (every run does; a later re-approval
 rewrites the file via 1c → *Rewrite* below, not here):
-- Write the plan to `SKILL.md` → **Plan file location**, with the file tools
-  as it says (`Write` creates the directory), and ensure `.ai-workflow/` has
-  its `.gitignore` (same definition), so plans are never committed.
+- First ensure `.ai-workflow/` has its `.gitignore` (`SKILL.md` → **Plan file
+  location**), so plans are never committed; then write the plan there, with
+  the tools it names (`Write` creates the directory).
   The slug must match `a-z0-9-`, max 30 characters (a rename that doesn't →
   ask again). File exists → ask: overwrite or rename the slug (fold the new
   slug into the plan text: `**Slug:**` and every `AC-`/`EDGE-` ID and tag, as

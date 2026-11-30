@@ -42,14 +42,14 @@ the transcript retention window.
 
 ### Step 1 — Pick the record(s)
 
-- Log directory, as in `/workflow-retro`: `.ai-workflow/logs/` under the main
-  worktree (parent of `git rev-parse --path-format=absolute --git-common-dir`).
-  Run it from the main checkout: from a linked worktree the sandbox can block
-  listing the folder and the script's transcript reads. Can't list it → say
-  so and stop, never report "every record is already inspected"
-- Read `<main>/.workflow-log` (logs saved before 1.16.0): is a directory →
-  tell the user its records aren't listed until moved (`/init-workflow`
+- Read `<main>/.workflow-log` (logs saved before 1.16.0; `<main>` = parent
+  of `git rev-parse --path-format=absolute --git-common-dir`): is a directory
+  → tell the user its records aren't listed until moved (`/init-workflow`
   prints the commands); anything else (absent, blocked) → carry on
+- Log directory, as in `/workflow-retro`: `.ai-workflow/logs/` under
+  `<main>`. Run it from the main checkout: from a linked worktree the sandbox
+  can block listing that folder. Can't list it → say so and stop, never
+  report "every record is already inspected"
 - List records whose `## Cost` is still `pending` or is marked `pending
   re-inspection` (sessions were added after the last inspect; Step 5 replaces
   the whole section, marker included)
