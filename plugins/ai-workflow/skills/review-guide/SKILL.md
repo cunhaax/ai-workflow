@@ -111,7 +111,7 @@ In this order:
    line before `<details>`, after `</summary>` and on both sides of
    `</details>`, or GitHub shows the list or what follows as raw text. None →
    `**Skim**: none`, no block
-6. The script's stdout, verbatim, last, never inside `<details>`
+6. Step 1's stdout, verbatim, last, never inside `<details>`
 
 ### 4. Links
 
@@ -141,7 +141,7 @@ made once the PR is open (including step 4).
 
 ## Rules
 
-- Never alter, trim, collapse or contradict the script's output; it goes last,
+- Never alter, trim, collapse or contradict step 1's output; it goes last,
   after your sections, and an omission in your own parts must stay visible.
   Its `→ none` covers computed paths only, so a judged raise beside it is not
   a contradiction

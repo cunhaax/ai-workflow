@@ -439,7 +439,8 @@ host without draft PRs (some GitHub plans, for private repos) stops at step
 ### `plugins/ai-workflow/skills/review-guide/SKILL.md` — `/review-guide`
 
 Gives a reviewer a short guide to where to look in a PR, split by trust. A
-bundled read-only script (`review-guide.sh`, POSIX `sh` + `awk`) computes the
+bundled read-only script (`review-guide.sh`, POSIX `sh` + `awk` + `tr`, and
+git 2.28 or later) computes the
 parts that must be trustworthy: the changed files the saved plan's `## Files`
 list didn't name, and the changed files that match a Sensitive Area pattern in
 `AGENTS.md` (bullets that start with backticked repo-relative path patterns;
