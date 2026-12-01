@@ -439,7 +439,8 @@ host without draft PRs (some GitHub plans, for private repos) stops at step
 ### `plugins/ai-workflow/skills/review-guide/SKILL.md` — `/review-guide`
 
 Gives a reviewer a short guide to where to look in a PR, split by trust. A
-bundled read-only script (`review-guide.sh`, POSIX `sh` + `awk`) computes the
+bundled read-only script (`review-guide.sh`, POSIX `sh` + `awk` + `tr`, and
+git 2.28 or later) computes the
 parts that must be trustworthy: the changed files the saved plan's `## Files`
 list didn't name, and the changed files that match a Sensitive Area pattern in
 `AGENTS.md` (bullets that start with backticked repo-relative path patterns;
@@ -466,7 +467,11 @@ first run after updating, reporting issues (patterns that match no committed
 file, malformed bullets) and advising on prose-only bullets. A `--from-plan`
 run re-approved mid-run
 reports unplanned changes as not computed, since its saved plan is not
-rewritten. Once the PR is open, the script's `--links <pr-url> <path>...` mode
+rewritten. The list of changed files the guide must cover also comes from the
+script, its `--changed <default-branch>` mode (the same merge-base diff, paths
+never quoted, with a header to check the count, merge-base and HEAD against),
+so the agent never runs git with one-off config overrides, which some
+sandboxes deny. Once the PR is open, the script's `--links <pr-url> <path>...` mode
 (a pure function of its arguments: no git) turns the *Read closely* and *Skim*
 paths into links to their diff in the PR's "Files changed" view
 (`/changes#diff-<sha256 of the path>`). It falls back to plain paths with a

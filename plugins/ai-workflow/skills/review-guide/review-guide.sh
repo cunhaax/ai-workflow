@@ -2,6 +2,7 @@
 # Computes the trustworthy parts of /feature's PR review guide. Read-only.
 #
 # Usage: sh review-guide.sh <default-branch> [<plan-file> | --plan-reapproved]
+#        sh review-guide.sh --changed <default-branch>
 #        sh review-guide.sh --areas
 #        sh review-guide.sh --links <pr-url> <path>...
 # Run inside the work tree (--links needs none). Prints markdown to stdout;
@@ -18,6 +19,7 @@
 #   --plan-reapproved  a --from-plan run was re-approved at step 2, so the saved
 #                      plan is stale: the unplanned list is not computed
 #   (no 2nd argument)  no plan file was saved
+#   --changed          (first argument only) the full changed-file list, below
 #   --areas            (first argument only) the Sensitive Areas check, below
 #   --links            (first argument only) clickable file links, below
 #
@@ -35,6 +37,14 @@
 # Exit 0 whenever output was printed. Exit 1, "review-guide: <problem>" on
 # stderr and nothing on stdout, for a usage error, no work tree, an
 # unresolvable base, no merge-base or a failing git command.
+#
+# --changed: every changed path the review guide must list, from the same
+# base, merge-base and diff as the PR mode (shared code). One header line,
+# "Changed files: <n> — base `<ref>` · merge-base `<sha>` · HEAD `<sha>`",
+# then the <n> paths, one per line, raw (no bullet, backticks or quoting).
+# The guide's author reconciles its entries against <n> and checks the
+# merge-base and HEAD against the PR mode's header; this output is never
+# pasted into the guide. Exit codes as above.
 #
 # --areas: the doctor check behind /init-workflow. It reads the work tree's
 # root AGENTS.md from disk (so it sees edits not yet committed) and checks the
@@ -62,16 +72,20 @@
 # not a github.com PR URL or no hash tool, or "Links: not computed for <k>
 # path(s) (hash tool failed)". Exit 0 whenever lines were printed. Exit 1, a
 # usage line on stderr and nothing on stdout when no URL or no path follows.
-# Pass paths as git prints them (git diff --name-only), never retyped. Known
+# Pass paths as --changed prints them, never retyped. Known
 # limitations: a path with a backtick breaks the code span; a path that is not
 # in the PR's diff, or is a rename's old name, links to the top of the page;
 # other hosts (GitHub Enterprise, GitLab) get plain paths; that GitHub hashes
 # the raw path bytes is verified for ASCII paths only, and that anchors
 # survive new commits is reasoned, not tested.
 #
-# Changed paths: git diff --no-renames <merge-base> HEAD, so a rename is a
-# delete plus an add (a planned MOVE lists both paths). Paths git still quotes
-# (control characters, double quotes, backslashes) are a known limitation.
+# Changed paths: git diff -z --no-renames --no-relative <merge-base> HEAD, so
+# a rename is a delete plus an add (a planned MOVE lists both paths), and
+# paths are repo-relative from any subdirectory. Every path list (that diff
+# and ls-tree) is read with -z, so git never quotes a path; no git config is
+# overridden for it. A path containing a newline is split into two lines (a
+# known limitation). --no-relative needs git 2.28 or later; older git fails
+# with "git diff failed".
 #
 # Plan parsing: skip the leading frontmatter; ignore fenced blocks; stop at a
 # line starting "# Plan-critic review"; read the "## Files" section's
@@ -206,6 +220,45 @@ matches() {
     return 1
 }
 
+# zlist <subcommand> <arg>...: runs "git <subcommand> -z <arg>..." and prints
+# its paths one per line. It adds -z itself, so no caller can forget it. The
+# pipe through tr would hide git's exit status (POSIX sh has no pipefail), so
+# a "/" line is appended only when git succeeds, and checked and stripped here:
+# a repo-relative path is never "/", so a failing git cannot fake it. Returns
+# 1 when it is missing. Never "simplify" this into a bare pipe.
+zlist() {
+    zl_sub=$1
+    shift
+    zl_out=$({ git "$zl_sub" -z "$@" && printf '/'; } | tr '\000' '\n') || return 1
+    case $zl_out in
+    /) return 0 ;;
+    *"
+/") printf '%s\n' "${zl_out%"
+/"}" ;;
+    *) return 1 ;;
+    esac
+}
+
+# resolve_base <default-branch>: the PR mode's and --changed's shared base.
+# Sets ref (origin/<branch> if it exists, else <branch>), mb, mb_short,
+# head_short and changed (the changed paths, merge-base to HEAD).
+resolve_base() {
+    git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "not inside a git work tree"
+    if git rev-parse --verify -q "refs/remotes/origin/$1^{commit}" >/dev/null 2>&1; then
+        ref="origin/$1"
+    elif git rev-parse --verify -q "$1^{commit}" >/dev/null 2>&1; then
+        ref=$1
+    else
+        die "cannot resolve base '$1'"
+    fi
+    mb=$(git merge-base "$ref" HEAD 2>/dev/null) || die "no merge base between $ref and HEAD"
+    mb_short=$(git rev-parse --short "$mb") || die "cannot resolve merge base"
+    head_short=$(git rev-parse --short HEAD) || die "cannot resolve HEAD"
+    changed=$(zlist diff --no-renames --no-relative --name-only "$mb" HEAD) || die "git diff failed"
+}
+
+usage="usage: sh review-guide.sh <default-branch> [<plan-file>|--plan-reapproved] | --changed <default-branch> | --areas | --links <pr-url> <path>..."
+
 # unmatched: sets zero to a "Pattern matches no file at HEAD" line for each
 # pattern in $pats that no path in $files matches (a global, set directly)
 unmatched() {
@@ -290,8 +343,17 @@ if [ "${1-}" = --links ]; then
     exit 0
 fi
 
+if [ "${1-}" = --changed ]; then
+    [ $# -eq 2 ] || die "$usage"
+    resolve_base "$2"
+    n=$(printf '%s\n' "$changed" | awk '$0 != "" { c++ } END { print c + 0 }')
+    printf '%s\n' "Changed files: $n — base \`$ref\` · merge-base \`$mb_short\` · HEAD \`$head_short\`"
+    [ -z "$changed" ] || printf '%s\n' "$changed"
+    exit 0
+fi
+
 if [ "${1-}" = --areas ]; then
-    [ $# -eq 1 ] || die "usage: sh review-guide.sh <default-branch> [<plan-file>|--plan-reapproved] | --areas | --links <pr-url> <path>..."
+    [ $# -eq 1 ] || die "$usage"
     git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "not inside a git work tree"
     top=$(git rev-parse --show-toplevel) || die "cannot resolve the work tree root"
     agents="$top/AGENTS.md"
@@ -299,7 +361,7 @@ if [ "${1-}" = --areas ]; then
     nocommit=0
     if git rev-parse --verify -q "HEAD^{commit}" >/dev/null 2>&1; then
         head_short=$(git rev-parse --short HEAD) || die "cannot resolve HEAD"
-        files=$(git -c core.quotepath=off ls-tree -r --full-tree --name-only HEAD) || die "git ls-tree failed"
+        files=$(zlist ls-tree -r --full-tree --name-only HEAD) || die "git ls-tree failed"
         where="files at HEAD \`$head_short\`"
     else
         nocommit=1
@@ -378,23 +440,11 @@ Patterns: $npats
     exit 0
 fi
 
-[ $# -ge 1 ] && [ $# -le 2 ] || die "usage: sh review-guide.sh <default-branch> [<plan-file>|--plan-reapproved] | --areas | --links <pr-url> <path>..."
-base_name=$1
+[ $# -ge 1 ] && [ $# -le 2 ] || die "$usage"
 plan_arg=${2-}
 
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "not inside a git work tree"
-if git rev-parse --verify -q "refs/remotes/origin/$base_name^{commit}" >/dev/null 2>&1; then
-    ref="origin/$base_name"
-elif git rev-parse --verify -q "$base_name^{commit}" >/dev/null 2>&1; then
-    ref=$base_name
-else
-    die "cannot resolve base '$base_name'"
-fi
-mb=$(git merge-base "$ref" HEAD 2>/dev/null) || die "no merge base between $ref and HEAD"
-mb_short=$(git rev-parse --short "$mb") || die "cannot resolve merge base"
-head_short=$(git rev-parse --short HEAD) || die "cannot resolve HEAD"
-changed=$(git -c core.quotepath=off -c diff.relative=false diff --no-renames --name-only "$mb" HEAD) || die "git diff failed"
-files=$(git -c core.quotepath=off ls-tree -r --full-tree --name-only HEAD) || die "git ls-tree failed"
+resolve_base "$1"
+files=$(zlist ls-tree -r --full-tree --name-only HEAD) || die "git ls-tree failed"
 
 head_rec=""
 base_rec=""

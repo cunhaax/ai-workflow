@@ -8,7 +8,7 @@ description: >
   before and after opening the PR, or when the user asks for a review guide for
   the current branch.
 license: MIT
-compatibility: Requires git and a POSIX sh with awk; file links use sha256sum or shasum when present.
+compatibility: Requires git 2.28 or later and a POSIX sh with awk and tr; file links use sha256sum or shasum when present.
 metadata:
   author: André Cunha
 ---
@@ -76,13 +76,15 @@ comments on a PR.
 For the reviewer; commit SHAs are allowed here. Each file is an entry once,
 so the first place a reviewer meets it is its link:
 
-- Every path from `git -c core.quotepath=off -c diff.relative=false diff
-  --no-renames --name-only <base ref from the script's header>...HEAD` is an
-  entry in exactly one of **Read closely** or **Skim**, copied, never typed
-  from memory; the two lists' entries together equal its line count. Your
-  other sections name a file by its short name (basename, plus the fewest
-  parent directories that tell two changed files apart), never as a link or
-  entry
+- Get the changed files with `sh ${CLAUDE_SKILL_DIR}/review-guide.sh --changed
+  <default-branch>`: a header line with their count, then one path per line.
+  Step 1's STOP rules apply; a merge-base or HEAD in its header that differs
+  from step 1's header → STOP too. Its output is never part of the guide
+- Every path it lists is an entry in exactly one of **Read closely** or
+  **Skim**, copied, never typed from memory; the two lists' entries together
+  equal the header's count. Your other sections name a file by its short name
+  (basename, plus the fewest parent directories that tell two changed files
+  apart), never as a link or entry
 
 In this order:
 
@@ -109,7 +111,7 @@ In this order:
    line before `<details>`, after `</summary>` and on both sides of
    `</details>`, or GitHub shows the list or what follows as raw text. None →
    `**Skim**: none`, no block
-6. The script's stdout, verbatim, last, never inside `<details>`
+6. Step 1's stdout, verbatim, last, never inside `<details>`
 
 ### 4. Links
 
@@ -139,7 +141,7 @@ made once the PR is open (including step 4).
 
 ## Rules
 
-- Never alter, trim, collapse or contradict the script's output; it goes last,
+- Never alter, trim, collapse or contradict step 1's output; it goes last,
   after your sections, and an omission in your own parts must stay visible.
   Its `→ none` covers computed paths only, so a judged raise beside it is not
   a contradiction
