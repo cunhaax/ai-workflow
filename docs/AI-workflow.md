@@ -466,7 +466,11 @@ first run after updating, reporting issues (patterns that match no committed
 file, malformed bullets) and advising on prose-only bullets. A `--from-plan`
 run re-approved mid-run
 reports unplanned changes as not computed, since its saved plan is not
-rewritten. Once the PR is open, the script's `--links <pr-url> <path>...` mode
+rewritten. The list of changed files the guide must cover also comes from the
+script, its `--changed <default-branch>` mode (the same merge-base diff, paths
+never quoted, with a header to check the count, merge-base and HEAD against),
+so the agent never runs git with one-off config overrides, which some
+sandboxes deny. Once the PR is open, the script's `--links <pr-url> <path>...` mode
 (a pure function of its arguments: no git) turns the *Read closely* and *Skim*
 paths into links to their diff in the PR's "Files changed" view
 (`/changes#diff-<sha256 of the path>`). It falls back to plain paths with a
