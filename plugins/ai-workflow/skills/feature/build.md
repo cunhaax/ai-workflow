@@ -44,7 +44,7 @@ no planning, critique (except the re-critique below) or approval, and
   output verbatim and "judge whether this plan still applies at HEAD; return
   LOW if not". Confidence LOW → STOP and present the critique as a decision;
   otherwise continue on the unamended plan, and put the verdict and amendments
-  not applied in step 9's (`pr.md`) **Review outcome**
+  not applied in step 9's (`pr.md`) **Review & QA outcome**
 - Once loading passes (every check above, including a STOP the user chose to
   continue past), write the **Local plan copy** (`SKILL.md`) with exactly the
   content read above, before step 2
@@ -138,7 +138,7 @@ context, by Claude Code's bundled `/code-review` skill.
   > reply only `UNAVAILABLE: <reason>` and do not review the diff yourself.
 - `UNAVAILABLE`, a failure, or a reviewed scope other than that target → STOP
   per Rule 2; never skip it silently. Proceeding without it is the user's
-  choice, recorded in the PR's **Review outcome**
+  choice, recorded in the PR's **Review & QA outcome**
 - Wait for both reviews, then merge their findings; a `/code-review` finding
   that repeats a `code-critic` item is listed as a duplicate of it. Each
   finding is fixed in step 6's batch, or, if you would not fix it, goes to
@@ -169,7 +169,7 @@ context, by Claude Code's bundled `/code-review` skill.
 - Same FAIL after a fix, or you disagree with a FAIL → present it to the
   user like a NEEDS_DECISION (step 5); never loop on it or bend correct code
   to satisfy it. A FAIL the user explicitly overrides counts as resolved (the
-  critic will keep returning it) and goes in the PR **Review outcome**, but
+  critic will keep returning it) and goes in the PR **Review & QA outcome**, but
   only while the code it covers is unchanged: if the critic re-raises it
   after that code changed → ask again
 - Hands-off: in the bullet above, a FAIL surviving one fix gets one more fix
