@@ -39,9 +39,9 @@ and commit-ready. Pipeline details go in the first PR comment.
 
 **First PR comment**, posted right after opening the PR (e.g. `gh pr
 comment`), written for a reviewer who did not follow the run, in this order:
-1. **Summary**, 3–5 lines: the Tier in plain words (0: low risk, docs, copy,
-   styling or tests only; 1: an ordinary change; 2: high risk, with the
-   reason, so read with care); what needs the reviewer's attention (each
+1. **Summary**, 3–5 lines: the Tier in plain words (0: low risk; 1: an
+   ordinary change; 2: high risk, so read with care), with the Tier line's
+   reason; what needs the reviewer's attention (each
    exception below in a few words, hands-off: the `D<n>` count, or "nothing
    beyond the guide"); and `<a> files to read closely, <b> to skim`, the
    guide's counts. No links or paths
@@ -53,9 +53,11 @@ comment`), written for a reviewer who did not follow the run, in this order:
 5. **Plan ID → test table** (below), last and collapsed
 
 No comments on the host → put them under `##` headings at the end of the
-description, in the same order (plain paths), and tell the user to trim them
-at merge. `--from-plan`: the outcome section also says: run from a saved plan
-via `--from-plan`, the `base-commit`, and whether a re-critique ran. No plan
+description, in the same order (plain paths, `<details>` blocks kept), and
+tell the user to trim them at merge. `--from-plan`: the outcome section also
+says: run from a saved plan via `--from-plan`, the `base-commit`, and whether
+a re-critique ran; when it did, its verdict and one exception line per
+amendment not applied (`build.md` → *Loading a saved plan*). No plan
 file was saved (the user chose to continue) → say so there. Never put the
 plan file's absolute path in the PR description or the first comment.
 
@@ -101,7 +103,8 @@ Any commit made once the PR is open (e.g. fixes after a review comment):
 - Follow `build.md` step 6 (re-run step 3, commit, re-review, record) before
   pushing
 - Then run `review-guide` again, passing the PR URL, and replace the Tier
-  line and the guide
+  line and the guide, then update the comment's Summary and **Review & QA
+  outcome** to match
 
 ## Output
 
