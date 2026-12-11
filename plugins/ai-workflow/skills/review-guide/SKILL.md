@@ -111,7 +111,9 @@ In this order:
    line before `<details>`, after `</summary>` and on both sides of
    `</details>`, or GitHub shows the list or what follows as raw text. None →
    `**Skim**: none`, no block
-6. Step 1's stdout, verbatim, last, never inside `<details>`
+6. Step 1's stdout, verbatim, last, never wrapped in a `<details>` of yours:
+   it collapses its own path lists and keeps its header, counts and warnings
+   visible
 
 ### 4. Links
 
@@ -134,14 +136,15 @@ empty, skip it (the caller's incomplete-guide rule does not apply).
 ## Output
 
 The Tier line and the Review guide. The caller puts the Tier line in the PR
-description and the guide at the top of the first comment. Before the PR opens
+description and the guide near the top of the first comment. Before the PR opens
 the entries are plain paths; step 4 links them once it is open, and the
 description never carries links. Run again, and replace both, after any commit
 made once the PR is open (including step 4).
 
 ## Rules
 
-- Never alter, trim, collapse or contradict step 1's output; it goes last,
+- Never alter, trim, collapse further or contradict step 1's output (its own
+  `<details>` blocks stay as printed); it goes last,
   after your sections, and an omission in your own parts must stay visible.
   Its `→ none` covers computed paths only, so a judged raise beside it is not
   a contradiction

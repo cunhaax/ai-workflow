@@ -32,7 +32,10 @@
 # and patterns matching no file at HEAD; then "Unplanned changes", the changed
 # paths the plan's "## Files" list did not name, and last "Unparsed plan Files
 # bullets" if there are any. A part that cannot be computed says
-# "not computed (<reason>)".
+# "not computed (<reason>)". Each non-empty path list (the sensitive matches,
+# the unplanned paths) follows its count line inside a collapsed
+# <details><summary>…</summary> block, with the blank lines GitHub needs
+# around it, so the header, counts and warnings stay visible.
 #
 # Exit 0 whenever output was printed. Exit 1, "review-guide: <problem>" on
 # stderr and nothing on stdout, for a usage error, no work tree, an
@@ -517,7 +520,13 @@ out="**Computed by review-guide.sh** — base \`$ref\` · merge-base \`$mb_short
 "
 if [ "$nhits" -gt 0 ]; then
     out="${out}Sensitive paths changed: $nhits → floor 2
-$hits"
+
+<details><summary>Sensitive paths ($nhits)</summary>
+
+$hits
+</details>
+
+"
 else
     out="${out}Sensitive paths changed: 0 → none
 "
@@ -547,8 +556,14 @@ else
 $changed
 EOF
     if [ "$nun" -gt 0 ]; then
-        out="${out}Unplanned changes ($nun):
-$unplanned"
+        out="${out}Unplanned changes: $nun
+
+<details><summary>Unplanned paths ($nun)</summary>
+
+$unplanned
+</details>
+
+"
     else
         out="${out}Unplanned changes: none
 "

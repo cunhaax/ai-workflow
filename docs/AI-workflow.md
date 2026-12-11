@@ -389,15 +389,19 @@ triaged with code-critic's and listed in the PR, while only code-critic
 records the pass; every `NEEDS_DECISION` and Open Question from review,
 and every QA Blocker, is relayed to the user rather than decided by the agent
 — unless the run is `--hands-off`, where after approval the agent decides
-them (QA Blockers excepted), lists each under **Decided without you** at the
-top of the first PR comment, and opens the PR as a draft when it decided
+them (QA Blockers excepted), lists each under **Decided without you** right
+after the first PR comment's summary, and opens the PR as a draft when it decided
 anything or the Tier is 2; what still stops the run is listed once, in
 `SKILL.md` → **Hands-off**;
 QA runs only for changes with a UI and/or API surface; the PR description is
 a short, commit-ready summary (what and why, Tier, test evidence), since it
 usually becomes the merge commit message, and the first PR comment carries the
-pipeline's conclusions (a review guide, then plan ID → test table, review
-outcome, QA dispositions). The Tier line and the guide come from the
+pipeline's conclusions for a reviewer who did not follow the run: a 3–5 line
+summary (the Tier in plain words, what needs their attention, how many files
+to read closely or skim), the review guide, then the review and QA outcome
+as exceptions only (a clean run is one line of counts, plus one line per
+override, deferral, user decision or skipped QA), and last the plan ID →
+test table, collapsed. The Tier line and the guide come from the
 `review-guide` skill, which step 9 runs before the PR opens and again, to link
 each file to its diff, once it is open.
 
@@ -454,9 +458,11 @@ Tier to 2, never lower it. The guide lists each changed file as an entry once,
 so the first place a reviewer meets it is its link: *Read closely* comes first,
 each entry tagged `sensitive`, `judged: <area>` or `judged`; the prose areas
 name their files by short name rather than repeating paths; *Skim* is
-collapsed; and the script's output comes last, verbatim and visible.
-`/feature` step 9 puts the Tier line in the PR description and the guide at
-the top of the first comment; it can also be run
+collapsed; and the script's output comes last, verbatim, with its header,
+counts and warnings visible and only its path lists collapsed (the script
+prints those `<details>` blocks itself).
+`/feature` step 9 puts the Tier line in the PR description and the guide
+after the first comment's summary; it can also be run
 on its own. The `AGENTS.md` template defines the bullet format and asks that
 the list be updated in the same change that adds, renames, moves or removes
 files in an area (existing projects add that note by hand), and `/init-workflow`
